@@ -18,7 +18,7 @@
         </div>
     </div>
     @isset($supprimable)
-        <form method="POST" action="{{ route('agenda.destroy', $evenement) }}" onsubmit="return confirm('Retirer cet événement ?')">
+        <form method="POST" action="{{ route('agenda.destroy', $evenement) }}" data-confirmer="Retirer cet événement ?">
             @csrf @method('DELETE')
             <button class="btn btn-texte btn-sm btn-icone" aria-label="Retirer"><x-core::icone nom="poubelle" taille="15" /></button>
         </form>

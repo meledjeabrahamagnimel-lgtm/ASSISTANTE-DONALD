@@ -9,14 +9,23 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Modules\Core\Concerns\AuthentificationDouble;
 use Modules\Core\Enums\Role;
 
 #[Fillable(['name', 'email', 'telephone', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes', 'two_factor_dernier_pas'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use AuthentificationDouble, HasFactory, Notifiable;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => 'proprietaire',
+        'actif' => true,
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -30,6 +39,11 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => Role::class,
             'actif' => 'boolean',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'array',
+            'two_factor_confirmed_at' => 'datetime',
+            'two_factor_dernier_pas' => 'integer',
+            'derniere_connexion_at' => 'datetime',
         ];
     }
 
