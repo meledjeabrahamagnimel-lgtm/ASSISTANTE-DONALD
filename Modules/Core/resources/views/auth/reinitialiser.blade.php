@@ -1,8 +1,8 @@
 <x-core::layouts.auth titre="Nouveau mot de passe">
-    <h1 class="text-3xl md:text-4xl mt-10">Nouveau mot de passe</h1>
-    <p class="muted mt-2 max-w-md">12 caractères minimum, avec majuscules, minuscules et chiffres. Les mots de passe connus des fuites publiques sont refusés.</p>
+    <h2 class="text-2xl">Nouveau mot de passe</h2>
+    <p class="muted text-sm mt-1">12 caractères minimum, avec majuscules, minuscules et chiffres. Les mots de passe connus des fuites publiques sont refusés.</p>
 
-    <form method="POST" action="{{ route('core.mot-de-passe.reinitialiser') }}" class="carte p-6 mt-8 max-w-md flex flex-col gap-4">
+    <form method="POST" action="{{ route('core.mot-de-passe.reinitialiser') }}" class="mt-6 flex flex-col gap-4">
         @csrf
         <input type="hidden" name="token" value="{{ $token }}">
         <x-core::champ nom="email" libelle="Adresse e-mail" type="email" :valeur="$email" requis autocomplete="username" />
