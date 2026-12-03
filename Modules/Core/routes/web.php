@@ -36,6 +36,7 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('securite')->name('core.securite')->group(function () {
         Route::get('/', [SecuriteController::class, 'index']);
+        Route::put('/mot-de-passe', [SecuriteController::class, 'changerMotDePasse'])->middleware('throttle:6,1')->name('.mot-de-passe');
         Route::post('/double-auth/confirmer', [SecuriteController::class, 'confirmer'])->middleware('throttle:10,1')->name('.confirmer');
 
         Route::middleware('confirmation')->group(function () {

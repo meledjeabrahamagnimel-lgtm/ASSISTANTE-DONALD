@@ -16,8 +16,8 @@ Super-assistante de KEYMAN Constant (cabinet DC-KNOWING) : tâches, agenda, fina
 composer install && npm install && npm run build
 cp .env.example .env && php artisan key:generate
 php artisan migrate --seed
-php artisan donalde:proprietaire votre@email --nom="KEYMAN Constant"
-php artisan donalde:proprietaire admin@email --nom="Administrateur" --super-admin
+cp scripts/acces.env.example scripts/acces.env   # remplir les deux accès
+scripts/creer-acces.sh                            # crée super admin + administrateur
 composer run dev
 ```
 

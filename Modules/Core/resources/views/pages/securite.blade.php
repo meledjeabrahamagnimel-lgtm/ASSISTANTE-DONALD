@@ -50,6 +50,15 @@
                 @endif
             </section>
 
+            <form method="POST" action="{{ route('core.securite.mot-de-passe') }}" class="carte p-6 grid sm:grid-cols-3 gap-4 items-end">
+                @csrf @method('PUT')
+                <div class="sm:col-span-3"><p class="micro">Mot de passe</p><h2 class="text-xl mt-1">Changer de mot de passe</h2><p class="aide">12 caractères minimum, majuscules, minuscules et chiffres ; les mots de passe ayant fuité sont refusés.</p></div>
+                <x-core::champ nom="mot_de_passe_actuel" libelle="Actuel" type="password" requis autocomplete="current-password" />
+                <x-core::champ nom="password" libelle="Nouveau" type="password" requis autocomplete="new-password" />
+                <x-core::champ nom="password_confirmation" libelle="Confirmation" type="password" requis autocomplete="new-password" />
+                <div class="sm:col-span-3 flex justify-end"><button class="btn btn-noir btn-sm"><x-core::icone nom="cadenas" /> Modifier</button></div>
+            </form>
+
             <section class="carte">
                 <div class="p-5 border-b border-trait flex items-center justify-between gap-3 flex-wrap">
                     <div><p class="micro">Appareils</p><h2 class="text-lg mt-1">Sessions ouvertes</h2></div>

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 use Modules\Core\Models\AuditLog;
 use Modules\Core\Support\Totp;
@@ -46,6 +47,23 @@ class SecuriteController extends Controller
                 ->where('action', 'like', 'securite.%')
                 ->latest('id')->limit(12)->get(),
         ]);
+    }
+
+    public function changerMotDePasse(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'mot_de_passe_actuel' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', 'different:mot_de_passe_actuel', Password::min(12)->mixedCase()->numbers()->uncompromised()],
+        ], [], ['mot_de_passe_actuel' => 'mot de passe actuel', 'password' => 'nouveau mot de passe']);
+
+        $request->user()->forceFill([
+            'password' => $request->input('password'),
+            'remember_token' => Str::random(60),
+        ])->save();
+        $request->session()->regenerate();
+        AuditLog::noter('securite.mot_de_passe_modifie', $request->user());
+
+        return back()->with('succes', 'Mot de passe modifié.');
     }
 
     public function preparer(Request $request): RedirectResponse
