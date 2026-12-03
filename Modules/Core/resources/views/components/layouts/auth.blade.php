@@ -12,7 +12,7 @@
         <div class="relative my-auto pb-12">
             <p class="micro text-or-brun">Secrétaire générale IA de KEYMAN Constant</p>
             <h1 class="script text-[96px] xl:text-[120px] leading-none mt-4 -mb-2">Donalde</h1>
-            <p class="text-xl xl:text-2xl font-display font-bold mt-4 max-w-xl leading-snug">Votre cabinet, votre famille, votre Église et vos finances, tenus par une seule assistante qui n’oublie rien.</p>
+            <p class="text-xl xl:text-2xl font-display font-bold mt-4 max-w-xl leading-snug">Votre assistante générale, qui vous accompagne partout : elle organise vos journées, suit vos dossiers et vous rappelle l’essentiel, au bon moment.</p>
             <ul class="mt-6 flex flex-wrap gap-2">
                 @foreach(['Clients & missions', 'Échéances fiscales', 'Trésorerie', 'Agenda', 'Relances WhatsApp', 'Voix'] as $atout)
                     <li class="badge bg-white border border-or text-black">{{ $atout }}</li>
