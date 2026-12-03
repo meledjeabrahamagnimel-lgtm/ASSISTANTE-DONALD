@@ -2,8 +2,12 @@
 
 namespace Modules\Tiers\Providers;
 
+use Illuminate\Support\Carbon;
 use Modules\Core\Support\Navigation;
 use Modules\Core\Support\Outils;
+use Modules\Core\Support\Rubriques;
+use Modules\Tiers\Models\Mission;
+use Modules\Tiers\Outils\EcheancesMissions;
 use Modules\Tiers\Outils\RechercherTiers;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
@@ -25,8 +29,24 @@ class TiersServiceProvider extends ModuleServiceProvider
 
         $navigation = $this->app->make(Navigation::class);
         $navigation->ajouter('clients', 'Clients', 'tiers.clients', 'clients', 64, groupe: 'relations');
+        $navigation->ajouter('missions', 'Missions', 'tiers.missions.index', 'dossier', 65, groupe: 'relations');
         $navigation->ajouter('fournisseurs', 'Fournisseurs', 'tiers.fournisseurs', 'fournisseurs', 66, groupe: 'relations');
 
-        $this->app->make(Outils::class)->enregistrer(RechercherTiers::class);
+        $outils = $this->app->make(Outils::class);
+        $outils->enregistrer(RechercherTiers::class);
+        $outils->enregistrer(EcheancesMissions::class);
+
+        $this->app->make(Rubriques::class)->ajouter('missions', ['briefing', 'preparation'], function (string $rituel, Carbon $jour): ?array {
+            $missions = Mission::query()->with('tiers:id,raison_sociale,sigle')
+                ->echeantAvant($jour->copy()->addDays($rituel === 'preparation' ? 1 : 7))
+                ->orderBy('prochaine_echeance')->limit(10)->get();
+
+            return $missions->isEmpty() ? null : [
+                'titre' => 'Échéances clients',
+                'lignes' => $missions->map(fn (Mission $m): string => ($m->prochaine_echeance->lt($jour->copy()->startOfDay()) ? 'EN RETARD · ' : '')
+                    .$m->prochaine_echeance->format('d/m').' · '.$m->tiers->nomAffiche().' — '.$m->type->libelle().($m->echeance_libelle ? ' : '.$m->echeance_libelle : ''))->all(),
+                'alerte' => $missions->contains(fn (Mission $m): bool => $m->prochaine_echeance->lt($jour->copy()->startOfDay())),
+            ];
+        }, 30);
     }
 }

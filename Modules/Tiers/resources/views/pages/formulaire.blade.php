@@ -11,6 +11,8 @@
             <x-core::champ nom="forme_juridique" libelle="Forme juridique" :valeur="$tiers->forme_juridique" placeholder="SARL, SA, SAS…" />
             <x-core::champ nom="rccm" libelle="RCCM" :valeur="$tiers->rccm" />
             <x-core::champ nom="ncc" libelle="N° compte contribuable" :valeur="$tiers->ncc" />
+            <x-core::champ nom="regime_fiscal" libelle="Régime fiscal" :options="['' => '—'] + \Modules\Tiers\Models\Tiers::REGIMES" :valeur="$tiers->regime_fiscal" />
+            <x-core::champ nom="mois_cloture" libelle="Clôture de l'exercice" :options="['' => '—'] + collect(range(1, 12))->mapWithKeys(fn ($m) => [$m => 'Fin '.\Illuminate\Support\Carbon::create(2000, $m)->translatedFormat('F')])->all()" :valeur="$tiers->mois_cloture" />
             <x-core::champ nom="secteur" libelle="Secteur d'activité" :valeur="$tiers->secteur" />
             <x-core::champ nom="delai_paiement" libelle="Délai de paiement (jours)" type="number" :valeur="$tiers->delai_paiement" min="0" max="365" />
             <x-core::champ nom="site_web" libelle="Site web" type="url" :valeur="$tiers->site_web" />

@@ -5,6 +5,7 @@ namespace Modules\Tiers\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Modules\Tiers\Enums\TypeTiers;
+use Modules\Tiers\Models\Tiers;
 
 class EnregistrerTiers extends FormRequest
 {
@@ -25,6 +26,8 @@ class EnregistrerTiers extends FormRequest
             'forme_juridique' => ['nullable', 'string', 'max:30'],
             'rccm' => ['nullable', 'string', 'max:60'],
             'ncc' => ['nullable', 'string', 'max:30'],
+            'regime_fiscal' => ['nullable', Rule::in(array_keys(Tiers::REGIMES))],
+            'mois_cloture' => ['nullable', 'integer', 'between:1,12'],
             'secteur' => ['nullable', 'string', 'max:80'],
             'contact_nom' => ['nullable', 'string', 'max:255'],
             'contact_fonction' => ['nullable', 'string', 'max:80'],
@@ -46,6 +49,6 @@ class EnregistrerTiers extends FormRequest
      */
     public function attributes(): array
     {
-        return ['raison_sociale' => 'raison sociale', 'contact_nom' => 'nom du contact', 'delai_paiement' => 'délai de paiement'];
+        return ['raison_sociale' => 'raison sociale', 'contact_nom' => 'nom du contact', 'delai_paiement' => 'délai de paiement', 'regime_fiscal' => 'régime fiscal', 'mois_cloture' => 'mois de clôture'];
     }
 }

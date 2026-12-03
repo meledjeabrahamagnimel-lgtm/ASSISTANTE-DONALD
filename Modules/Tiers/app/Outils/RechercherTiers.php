@@ -19,7 +19,7 @@ class RechercherTiers implements OutilDonalde
 
     public function description(): string
     {
-        return 'Cherche un client, fournisseur, prospect ou partenaire du cabinet (raison sociale, sigle, contact, ville, secteur) et renvoie sa fiche et ses dernières interactions. À utiliser avant de rédiger un message ou une relance à une entreprise.';
+        return 'Cherche un client, fournisseur, prospect ou partenaire du cabinet (raison sociale, sigle, contact, ville, secteur) et renvoie sa fiche, les missions suivies par le cabinet (comptabilité, fiscalité, audit…) et ses dernières interactions. À utiliser avant de rédiger un message ou une relance à une entreprise.';
     }
 
     public function schema(): array
@@ -37,7 +37,7 @@ class RechercherTiers implements OutilDonalde
     public function executer(array $parametres): array
     {
         $resultats = Tiers::query()
-            ->with(['interactions' => fn ($q) => $q->limit(3)])
+            ->with(['interactions' => fn ($q) => $q->limit(3), 'missions' => fn ($q) => $q->actives()])
             ->when(isset($parametres['type']), fn ($q) => $q->where('type', $parametres['type']))
             ->recherche($parametres['recherche'])
             ->limit(5)
@@ -60,6 +60,9 @@ class RechercherTiers implements OutilDonalde
                 'ville' => $t->ville,
                 'delai_paiement_jours' => $t->delai_paiement,
                 'actif' => $t->actif,
+                'regime_fiscal' => $t->regimeFiscal(),
+                'cloture_exercice' => $t->clotureExercice(),
+                'missions' => $t->missions->map(fn ($m): array => ['metier' => $m->type->libelle(), 'mission' => $m->titre(), 'statut' => $m->statut->libelle(), 'prochaine_echeance' => $m->prochaine_echeance?->format('d/m/Y'), 'objet' => $m->echeance_libelle])->all(),
                 'dernieres_interactions' => $t->interactions->map(fn ($i): array => ['date' => $i->date?->format('d/m/Y'), 'nature' => Tiers::NATURES[$i->nature] ?? $i->nature, 'resume' => $i->resume])->all(),
             ])->all(),
         ];
