@@ -28,6 +28,33 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    | Paiements mobiles et notifications push : renseignés de préférence depuis
+    | l'espace super administrateur (chiffrés en base), le .env reste un repli.
+    */
+    'orange_money' => [
+        'client_id' => env('ORANGE_MONEY_CLIENT_ID'),
+        'client_secret' => env('ORANGE_MONEY_CLIENT_SECRET'),
+        'cle_marchand' => env('ORANGE_MONEY_CLE_MARCHAND'),
+    ],
+
+    'mtn_momo' => [
+        'cle_abonnement' => env('MTN_MOMO_CLE_ABONNEMENT'),
+        'utilisateur_api' => env('MTN_MOMO_UTILISATEUR_API'),
+        'cle_api' => env('MTN_MOMO_CLE_API'),
+        'environnement' => env('MTN_MOMO_ENVIRONNEMENT', 'sandbox'),
+    ],
+
+    'wave' => [
+        'cle_api' => env('WAVE_CLE_API'),
+        'secret_webhook' => env('WAVE_SECRET_WEBHOOK'),
+    ],
+
+    'fcm' => [
+        'projet_id' => env('FCM_PROJET_ID'),
+        'compte_service' => env('FCM_COMPTE_SERVICE'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

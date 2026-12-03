@@ -9,6 +9,14 @@
 return [
     'name' => 'Administration',
 
+    /*
+    | Coffre libre : clés supplémentaires nommées, chiffrées, lues par le code
+    | via Coffre::lire('nom'). Elles ne surchargent jamais la configuration.
+    */
+    'coffre' => [
+        'limite' => 100,
+    ],
+
     'catalogue' => [
         'claude' => [
             'libelle' => 'Cerveau Claude (Anthropic)',
@@ -85,6 +93,45 @@ return [
             'champs' => [
                 'integrations.applications.contaflow.url' => ['libelle' => 'Adresse (https://…)', 'secret' => false],
                 'integrations.applications.contaflow.jeton' => ['libelle' => 'Jeton Sanctum', 'secret' => true],
+            ],
+        ],
+        'orange_money' => [
+            'libelle' => 'Orange Money',
+            'description' => 'Paiements marchands (API Orange Developer). Aucun débit sans validation explicite de l’utilisateur.',
+            'icone' => 'finances',
+            'champs' => [
+                'services.orange_money.client_id' => ['libelle' => 'Client ID', 'secret' => false],
+                'services.orange_money.client_secret' => ['libelle' => 'Client secret', 'secret' => true],
+                'services.orange_money.cle_marchand' => ['libelle' => 'Clé marchand', 'secret' => true],
+            ],
+        ],
+        'mtn_momo' => [
+            'libelle' => 'MTN MoMo',
+            'description' => 'API MTN Mobile Money (collections et décaissements), validation humaine obligatoire.',
+            'icone' => 'finances',
+            'champs' => [
+                'services.mtn_momo.cle_abonnement' => ['libelle' => 'Clé d’abonnement (Ocp-Apim)', 'secret' => true],
+                'services.mtn_momo.utilisateur_api' => ['libelle' => 'Utilisateur API', 'secret' => false],
+                'services.mtn_momo.cle_api' => ['libelle' => 'Clé API', 'secret' => true],
+                'services.mtn_momo.environnement' => ['libelle' => 'Environnement (sandbox ou production)', 'secret' => false],
+            ],
+        ],
+        'wave' => [
+            'libelle' => 'Wave',
+            'description' => 'API Wave Business : encaissements et vérification des paiements.',
+            'icone' => 'finances',
+            'champs' => [
+                'services.wave.cle_api' => ['libelle' => 'Clé API', 'secret' => true],
+                'services.wave.secret_webhook' => ['libelle' => 'Secret du webhook', 'secret' => true],
+            ],
+        ],
+        'fcm' => [
+            'libelle' => 'Notifications mobiles (Firebase)',
+            'description' => 'Notifications push de l’application mobile Android.',
+            'icone' => 'cloche',
+            'champs' => [
+                'services.fcm.projet_id' => ['libelle' => 'ID du projet Firebase', 'secret' => false],
+                'services.fcm.compte_service' => ['libelle' => 'Compte de service (JSON)', 'secret' => true],
             ],
         ],
         'mail' => [

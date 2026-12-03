@@ -11,7 +11,7 @@
     @elseif($type === 'textarea')
         <textarea name="{{ $nom }}" {{ $attributes->merge(['class' => 'saisie'.($erreur ? ' erreur' : '')]) }} @required($requis)>{{ old($nom, $valeur) }}</textarea>
     @else
-        <input type="{{ $type }}" name="{{ $nom }}" value="{{ old($nom, $valeur) }}" {{ $attributes->merge(['class' => 'saisie'.($erreur ? ' erreur' : '')]) }} @required($requis)>
+        <input type="{{ $type }}" name="{{ $nom }}" value="{{ $type === 'password' ? '' : old($nom, $valeur) }}" {{ $attributes->merge(['class' => 'saisie'.($erreur ? ' erreur' : '')]) }} @required($requis)>
     @endif
     @if($erreur)<span class="aide erreur">{{ $erreur }}</span>@elseif($aide)<span class="aide">{{ $aide }}</span>@endif
 </label>

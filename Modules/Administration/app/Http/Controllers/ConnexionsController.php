@@ -38,7 +38,7 @@ class ConnexionsController extends Controller
             $nom = str_replace('.', '__', $cle);
             $regles[$nom] = str_ends_with($cle, '.url')
                 ? ['nullable', 'url:https', 'max:255']
-                : ['nullable', 'string', 'max:2000'];
+                : ['nullable', 'string', 'max:8000'];
         }
 
         $donnees = $request->validate($regles);
