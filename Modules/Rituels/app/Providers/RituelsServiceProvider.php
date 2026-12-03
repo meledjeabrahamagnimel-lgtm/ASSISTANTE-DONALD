@@ -1,0 +1,76 @@
+<?php
+
+namespace Modules\Rituels\Providers;
+
+use Illuminate\Console\Scheduling\Schedule;
+use Modules\Core\Http\Controllers\ReglagesController;
+use Modules\Core\Models\Setting;
+use Modules\Core\Support\Navigation;
+use Modules\Rituels\Console\LancerRituel;
+use Nwidart\Modules\Support\ModuleServiceProvider;
+
+class RituelsServiceProvider extends ModuleServiceProvider
+{
+    protected string $name = 'Rituels';
+
+    protected string $nameLower = 'rituels';
+
+    /** @var string[] */
+    protected array $commands = [
+        LancerRituel::class,
+    ];
+
+    /** @var string[] */
+    protected array $providers = [
+        EventServiceProvider::class,
+        RouteServiceProvider::class,
+    ];
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        $this->app->make(Navigation::class)->ajouter('rapports', 'Rapports', 'rituels.index', 'rapports', 80);
+    }
+
+    /**
+     * Heures modifiables depuis l'écran Réglages, fuseau Africa/Abidjan (prompt n°3).
+     */
+    protected function configureSchedules(Schedule $schedule): void
+    {
+        $fuseau = config('app.timezone');
+
+        foreach (self::horaires() as $type => $heures) {
+            foreach ($heures as $heure) {
+                $schedule->command(LancerRituel::class, [$type])
+                    ->dailyAt($heure)
+                    ->timezone($fuseau)
+                    ->withoutOverlapping()
+                    ->name("donalde-{$type}-{$heure}");
+            }
+        }
+    }
+
+    /**
+     * @return array<string, list<string>>
+     */
+    public static function horaires(): array
+    {
+        $lire = fn (string $cle): string => (string) Setting::lire($cle, ReglagesController::definitions()[$cle]['defaut']);
+
+        $relances = [];
+        $debut = (int) substr($lire('rituels.relance_debut'), 0, 2);
+        $fin = (int) substr($lire('rituels.relance_fin'), 0, 2);
+        $pas = max(1, (int) $lire('rituels.relance_intervalle'));
+        for ($h = $debut; $h <= $fin; $h += $pas) {
+            $relances[] = sprintf('%02d:%s', $h, substr($lire('rituels.relance_debut'), 3, 2));
+        }
+
+        return [
+            'briefing' => [$lire('rituels.briefing')],
+            'relance' => $relances,
+            'rapport' => [$lire('rituels.rapport')],
+            'preparation' => [$lire('rituels.preparation')],
+        ];
+    }
+}

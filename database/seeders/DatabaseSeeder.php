@@ -3,23 +3,30 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use Modules\Finances\Database\Seeders\FinancesDatabaseSeeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Prépare une installation neuve : les 4 comptes de trésorerie et,
+     * si le .env le renseigne, le compte du propriétaire.
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(FinancesDatabaseSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        $email = config('core.proprietaire.email');
+        $motDePasse = config('core.proprietaire.mot_de_passe');
+
+        if (filled($email) && filled($motDePasse)) {
+            User::query()->updateOrCreate(['email' => $email], [
+                'name' => config('assistant.proprietaire'),
+                'password' => Hash::make($motDePasse),
+            ]);
+        } else {
+            $this->command?->warn('Aucun propriétaire créé : lancez php artisan donalde:proprietaire <email>.');
+        }
     }
 }

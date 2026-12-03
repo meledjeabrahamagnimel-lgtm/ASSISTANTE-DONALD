@@ -1,0 +1,38 @@
+<?php
+
+namespace Modules\Integrations\Providers;
+
+use Modules\Core\Support\Navigation;
+use Modules\Core\Support\Outils;
+use Modules\Integrations\Contracts\TaskFlow;
+use Modules\Integrations\Outils\ConsulterTaskFlow;
+use Modules\Integrations\Services\TaskFlowHttp;
+use Nwidart\Modules\Support\ModuleServiceProvider;
+
+class IntegrationsServiceProvider extends ModuleServiceProvider
+{
+    protected string $name = 'Integrations';
+
+    protected string $nameLower = 'integrations';
+
+    /** @var string[] */
+    protected array $providers = [
+        EventServiceProvider::class,
+        RouteServiceProvider::class,
+    ];
+
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->bind(TaskFlow::class, TaskFlowHttp::class);
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        $this->app->make(Navigation::class)->ajouter('connexions', 'Connexions', 'integrations.connexions', 'eclair', 90);
+        $this->app->make(Outils::class)->enregistrer(ConsulterTaskFlow::class);
+    }
+}

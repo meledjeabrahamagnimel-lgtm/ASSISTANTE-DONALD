@@ -1,0 +1,11 @@
+{
+    "name": "Taches",
+    "alias": "taches",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Taches\\Providers\\TachesServiceProvider"
+    ],
+    "files": []
+}

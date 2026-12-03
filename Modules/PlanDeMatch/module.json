@@ -1,0 +1,11 @@
+{
+    "name": "PlanDeMatch",
+    "alias": "plandematch",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\PlanDeMatch\\Providers\\PlanDeMatchServiceProvider"
+    ],
+    "files": []
+}

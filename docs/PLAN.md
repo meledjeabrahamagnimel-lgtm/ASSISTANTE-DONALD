@@ -1,0 +1,121 @@
+# Donalde — Plan détaillé de réalisation
+
+Référence : [cahier des charges](cahier-des-charges.md). Ce plan dit ce qui est **livré dans ce dépôt (V1)**, ce qui reste **à brancher** (clés, comptes) et ce qui vient **ensuite (V2, V3)**.
+
+Règle d'or appliquée partout : **Donalde propose, vous validez.** Elle n'écrit jamais d'elle-même à un tiers et n'engage aucune dépense : un message part par un lien pré-rempli (WhatsApp, SMS, mail) que vous envoyez ; un mouvement d'argent qu'elle saisit reste « à valider ».
+
+---
+
+## 1. Architecture
+
+| Couche | Choix | Pourquoi |
+| --- | --- | --- |
+| Noyau | Laravel 13, PHP 8.3, modules `nwidart/laravel-modules` | Chaque domaine est un module indépendant ; on ajoute un pôle sans toucher aux autres |
+| Base | SQLite en développement, MySQL en production (VPS LWS) | Simple à démarrer, robuste en ligne |
+| Cerveau | API Claude (`claude-opus-5-5`), outils appelés par le modèle | Claude choisit l'outil, Laravel vérifie et exécute |
+| Voix | Dictée et voix du navigateur (gratuit) ; voix clonée ElevenLabs si clé | Fonctionne tout de suite, s'améliore ensuite |
+| Interface | Blade + Tailwind 4 + Alpine, PWA installable | Web et mobile avec un seul code, installable sur téléphone |
+| Rituels | Planificateur Laravel (`schedule:run` chaque minute), fuseau Africa/Abidjan | Heures modifiables dans Réglages |
+| Canaux | Notifications en base + e-mail ; WhatsApp (webhook) | Le briefing vous trouve où vous êtes |
+
+### Registres du module Core (le cœur de la modularité)
+
+Core ne connaît aucun autre module. Chaque module s'y **inscrit** dans son `ServiceProvider` :
+
+| Registre | Rôle | Exemple |
+| --- | --- | --- |
+| `Navigation` | Entrées de menu (bureau, mobile) | Finances → `finances.index` |
+| `Panneaux` | Cartes de l'écran « Aujourd'hui » | Tâches du jour, Agenda, Échéances |
+| `Outils` | Outils que Claude peut appeler | `creer_tache`, `proposer_mouvement`, `preparer_message` |
+| `Rubriques` | Sections des briefings et rapports | Tâches, Agenda, Finances, Routines |
+
+Désactiver un module dans `modules_statuses.json` retire proprement son menu, ses cartes, ses outils et ses rubriques.
+
+---
+
+## 2. Modules livrés (V1)
+
+| Module | Contenu | Outils Donalde |
+| --- | --- | --- |
+| **Core** | Connexion, écran Aujourd'hui, Réglages (heures des rituels, seuils), notifications, journal d'audit, design or/blanc/noir | — |
+| **Taches** | Tâches des 9 pôles, priorités à feux, report, « parole tenue » sur 7 jours | `creer_tache`, `lister_taches`, `mettre_a_jour_tache` |
+| **Agenda** | Semaine, créneaux protégés (culte, famille) avec alerte de conflit, synchro Google Agenda (un calendrier par pôle) | `creer_evenement`, `lister_agenda` |
+| **Finances** | 4 comptes FCFA (caisse cabinet, BOA, caisse perso, banque perso), mouvements, transferts dans un même périmètre, tirages plafonnés, paiements récurrents, budget avec feux ≤5 % / 5–15 % / >15 % | `proposer_mouvement`, `soldes_tresorerie`, `ajouter_paiement_recurrent` |
+| **PlanDeMatch** | Objectifs, projets (max 3 actifs par pôle), routines (1 seule en test, ancrée après 30 jours de chaîne), historique des changements avec raison | `pointer_routine` |
+| **Contacts** | Carnet par relation, aiguillage vers WhatsApp/SMS/mail/appel | `preparer_message` (lien pré-rempli, jamais d'envoi) |
+| **Assistant** | Discussion écrite et vocale, mode mains libres, mémoire des conversations, voix clonée, consignes de prudence | Boucle d'outils (8 tours max) |
+| **Rituels** | Briefing 7h, relances toutes les 2h de 9h à 17h, rapport 18h30, préparation 21h ; envoi en notification et e-mail | — |
+| **Integrations** | Webhook WhatsApp (propriétaire uniquement, signature vérifiée, notes vocales transcrites), connecteur TaskFlow en lecture, écran « Connexions » | `consulter_taskflow` |
+
+Application installable (PWA) : manifeste, icônes, service worker, page hors ligne, barre d'onglets mobile avec micro central.
+
+Tests : 23 tests de fonctionnalité (accès, tâches, conflits d'agenda, trésorerie, routines, assistant avec moteur simulé, rituels, webhook WhatsApp).
+
+---
+
+## 3. Mise en route
+
+```bash
+composer install && npm install && npm run build
+cp .env.example .env && php artisan key:generate
+php artisan migrate --seed
+php artisan donalde:proprietaire votre@email --nom="KEYMAN Constant"
+php artisan serve
+```
+
+En production, une seule tâche cron : `* * * * * cd /chemin && php artisan schedule:run`, et un worker : `php artisan queue:work`.
+
+### Ce qu'il faut fournir (fichier `.env`, jamais dans le code)
+
+| Brancher | Variables | Effet |
+| --- | --- | --- |
+| Cerveau Claude | `ANTHROPIC_API_KEY` | Donalde comprend, range, rédige. Sans clé : saisie manuelle uniquement |
+| Voix clonée | `ELEVENLABS_API_KEY` puis `php artisan donalde:voix:cloner` → `ELEVENLABS_VOICE_ID` | La voix de référence est dans `Modules/Assistant/resources/voix/`. **Cloner une voix exige le consentement écrit de la personne enregistrée.** |
+| Google Agenda | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `GOOGLE_CALENDAR_*` | Synchro des rendez-vous par pôle |
+| WhatsApp | `WHATSAPP_*` ; webhook `https://votre-domaine/api/webhooks/whatsapp` | Parler à Donalde depuis WhatsApp |
+| TaskFlow | `TASKFLOW_URL`, `TASKFLOW_TOKEN` (Sanctum, lecture seule) | Dossiers du cabinet dans les briefings |
+| E-mail | `MAIL_*` (SMTP LWS) | Briefings par mail |
+
+L'écran **Connexions** indique ce qui est branché.
+
+---
+
+## 4. Feuille de route
+
+### Phase 0 — Comptes (1 jour)
+Clé API Claude avec plafond mensuel, compte ElevenLabs, projet Google Cloud (API Calendar), VPS LWS, nom de domaine HTTPS.
+
+### Phase 1 — Mise en ligne de la V1 (1 semaine)
+Déploiement sur le VPS (Nginx, PHP 8.3, MySQL, Supervisor pour la file, cron), sauvegardes quotidiennes de la base, création du compte, saisie des 4 soldes d'ouverture, des routines et des projets actifs.
+
+### Phase 2 — Rodage (2 semaines)
+Utilisation réelle, réglage des heures et des consignes, relecture du journal d'audit. Donalde reste en « propose, vous validez ».
+
+### Phase 3 — V2 (2 à 3 semaines)
+| Lot | Contenu |
+| --- | --- |
+| WhatsApp coexistence | Numéro WhatsApp Business relié à l'API (cahier §12), modèles de messages approuvés pour les relances hors 24h |
+| Mails | Lecture IMAP des boîtes Donalde chez LWS toutes les 5 min, tri et résumé |
+| Pièces jointes et archives | Classement Drive (cahier §11, §13), pièces à joindre et à envoyer |
+| TaskFlow | Bulle Donalde dans TaskFlow, écriture après une semaine de lecture seule |
+| Mémoire | Base de connaissances (procédures, contacts clés, préférences) |
+
+### Phase 4 — V3, le cabinet (lots du cahier §24)
+Communications et alertes clients (§14), veille réglementaire (§15), personnel et paie via RH Flow / GP Flow (§17), contrôle qualité (§18), rapport mensuel client (§19), rentabilité et recouvrement (§20), assistance aux réunions avec transcription (§21), formation (§22).
+
+### Application mobile native (option)
+La PWA s'installe dès aujourd'hui depuis le navigateur. Pour publier sur les stores, l'emballer avec Capacitor (même code, notifications push natives).
+
+---
+
+## 5. Limites assumées
+
+- **Facebook, TikTok, Instagram** : leurs API ne donnent pas accès aux messages privés d'un compte personnel. Donalde prépare publications et réponses ; vous publiez.
+- **WhatsApp personnel** : illisible par API ; la solution est la coexistence WhatsApp Business (cahier §12).
+- Donalde ne voit pas ce que vous faites en continu : elle relance à heures fixes et se met à jour avec vos réponses.
+
+## 6. Sécurité et coûts
+
+- HTTPS, un seul compte, mots de passe de 10 caractères minimum, connexion limitée à 6 essais par minute, journal d'audit de chaque action.
+- Clés dans `.env` uniquement. Données clients : vérifier la conformité ARTCI avant de traiter des messages clients.
+- Coûts de fonctionnement : API Claude à l'usage (fixer un plafond), ElevenLabs (abonnement), VPS, messages WhatsApp facturés par Meta.

@@ -1,0 +1,73 @@
+<?php
+
+namespace Modules\Agenda\Providers;
+
+use Illuminate\Support\Carbon;
+use Modules\Agenda\Contracts\SynchroCalendrier;
+use Modules\Agenda\Jobs\SynchroniserEvenement;
+use Modules\Agenda\Models\Evenement;
+use Modules\Agenda\Outils\CreerEvenement;
+use Modules\Agenda\Outils\ListerAgenda;
+use Modules\Agenda\Services\SynchroGoogle;
+use Modules\Agenda\Services\SynchroNulle;
+use Modules\Core\Support\Navigation;
+use Modules\Core\Support\Outils;
+use Modules\Core\Support\Panneaux;
+use Modules\Core\Support\Rubriques;
+use Nwidart\Modules\Support\ModuleServiceProvider;
+
+class AgendaServiceProvider extends ModuleServiceProvider
+{
+    protected string $name = 'Agenda';
+
+    protected string $nameLower = 'agenda';
+
+    /** @var string[] */
+    protected array $providers = [
+        EventServiceProvider::class,
+        RouteServiceProvider::class,
+    ];
+
+    public function register(): void
+    {
+        parent::register();
+
+        $this->app->singleton(SynchroCalendrier::class, function ($app): SynchroCalendrier {
+            $google = new SynchroGoogle($app['config']->get('agenda.google'));
+
+            return $google->estConfiguree() ? $google : new SynchroNulle;
+        });
+    }
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        $this->app->make(Navigation::class)->ajouter('agenda', 'Agenda', 'agenda.index', 'agenda', 30, true);
+        $this->app->make(Outils::class)->enregistrer(CreerEvenement::class, ListerAgenda::class);
+        $this->app->make(Panneaux::class)->ajouter('agenda.jour', 'agenda::panneaux.jour', fn (): array => [
+            'evenements' => Evenement::query()->entre(now()->startOfDay(), now()->endOfDay())->get(),
+        ], 20, 'laterale');
+
+        Evenement::saved(function (Evenement $evenement): void {
+            if ($evenement->wasChanged('synchronise_at') || ! $this->app->make(SynchroCalendrier::class)->estConfiguree()) {
+                return;
+            }
+            SynchroniserEvenement::dispatch($evenement)->afterCommit();
+        });
+
+        Evenement::deleted(function (Evenement $evenement): void {
+            $this->app->make(SynchroCalendrier::class)->supprimer($evenement);
+        });
+
+        $this->app->make(Rubriques::class)->ajouter('agenda', ['briefing', 'preparation'], function (string $rituel, Carbon $jour): ?array {
+            $cible = $rituel === 'preparation' ? $jour->copy()->addDay() : $jour;
+            $evenements = Evenement::query()->entre($cible->copy()->startOfDay(), $cible->copy()->endOfDay())->get();
+
+            return $evenements->isEmpty() ? null : [
+                'titre' => $rituel === 'preparation' ? 'Rendez-vous de demain' : 'Rendez-vous du jour',
+                'lignes' => $evenements->map(fn (Evenement $e) => ($e->toute_journee ? 'Journée' : $e->debut_at->format('H\hi').'–'.$e->finEffective()->format('H\hi')).' · '.$e->titre.' ['.$e->pole->court().']'.($e->lieu ? ' — '.$e->lieu : ''))->all(),
+            ];
+        }, 10);
+    }
+}

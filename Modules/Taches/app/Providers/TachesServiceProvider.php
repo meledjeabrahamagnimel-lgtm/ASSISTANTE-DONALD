@@ -1,0 +1,88 @@
+<?php
+
+namespace Modules\Taches\Providers;
+
+use Illuminate\Support\Carbon;
+use Modules\Core\Support\Navigation;
+use Modules\Core\Support\Outils;
+use Modules\Core\Support\Panneaux;
+use Modules\Core\Support\Rubriques;
+use Modules\Taches\Enums\StatutTache;
+use Modules\Taches\Models\Tache;
+use Modules\Taches\Outils\CreerTache;
+use Modules\Taches\Outils\ListerTaches;
+use Modules\Taches\Outils\MettreAJourTache;
+use Nwidart\Modules\Support\ModuleServiceProvider;
+
+class TachesServiceProvider extends ModuleServiceProvider
+{
+    protected string $name = 'Taches';
+
+    protected string $nameLower = 'taches';
+
+    /** @var string[] */
+    protected array $providers = [
+        EventServiceProvider::class,
+        RouteServiceProvider::class,
+    ];
+
+    public function boot(): void
+    {
+        parent::boot();
+
+        $this->app->make(Navigation::class)->ajouter('taches', 'Tâches', 'taches.index', 'tache', 20, true);
+
+        $this->app->make(Outils::class)->enregistrer(CreerTache::class, ListerTaches::class, MettreAJourTache::class);
+
+        $panneaux = $this->app->make(Panneaux::class);
+        $panneaux->ajouter('taches.jour', 'taches::panneaux.jour', function (): array {
+            $taches = Tache::query()->duJour()->parPriorite()->limit(15)->get();
+
+            return ['taches' => $taches, 'enRetard' => $taches->filter->estEnRetard()->count()];
+        }, 20);
+
+        $panneaux->ajouter('taches.parole', 'taches::panneaux.parole', fn (): array => self::paroleTenue(), 10, 'laterale');
+
+        $this->app->make(Rubriques::class)->ajouter('taches', ['briefing', 'relance', 'rapport', 'preparation'], function (string $rituel, Carbon $jour): ?array {
+            $ligne = fn (Tache $t): string => trim(($t->echeance_at && $t->echeance_at->isSameDay($jour) ? $t->echeance_at->format('H\hi').' · ' : '').$t->titre.' ['.$t->pole->court().', '.$t->priorite->libelle().']'.($t->estEnRetard() ? ' — en retard' : ''));
+
+            return match ($rituel) {
+                'briefing' => ($taches = Tache::query()->duJour($jour)->parPriorite()->get())->isEmpty() ? null : [
+                    'titre' => 'Tâches du jour, par priorité',
+                    'lignes' => $taches->map($ligne)->all(),
+                    'alerte' => $taches->contains(fn (Tache $t) => $t->estEnRetard()),
+                ],
+                'relance' => ($taches = Tache::query()->duJour($jour)->parPriorite()->limit(6)->get())->isEmpty() ? null : [
+                    'titre' => 'Encore ouvert aujourd\'hui',
+                    'lignes' => $taches->map($ligne)->all(),
+                ],
+                'rapport' => ($taches = Tache::query()->duJour($jour)->parPriorite()->get())->isEmpty() ? null : [
+                    'titre' => 'Non bouclé — report proposé à demain',
+                    'lignes' => $taches->map(fn (Tache $t) => $ligne($t).($t->reports >= 2 ? ' (déjà reportée '.$t->reports.' fois : faut-il la découper ou l\'abandonner ?)' : ''))->all(),
+                    'alerte' => true,
+                ],
+                'preparation' => ($taches = Tache::query()->ouvertes()->whereBetween('echeance_at', [$jour->copy()->addDay()->startOfDay(), $jour->copy()->addDay()->endOfDay()])->parPriorite()->get())->isEmpty() ? null : [
+                    'titre' => 'Tâches de demain',
+                    'lignes' => $taches->map(fn (Tache $t) => ($t->echeance_at?->format('H\hi') ?? '').' · '.$t->titre.' ['.$t->pole->court().']')->all(),
+                ],
+                default => null,
+            };
+        }, 20);
+    }
+
+    /**
+     * Indicateur « parole tenue » : engagements tenus / engagements pris sur 7 jours (cahier §8).
+     *
+     * @return array{tenus: int, pris: int, taux: int}
+     */
+    public static function paroleTenue(): array
+    {
+        $debut = now()->subDays(6)->startOfDay();
+        $fin = now()->endOfDay();
+
+        $pris = Tache::query()->whereBetween('echeance_at', [$debut, $fin])->where('statut', '!=', StatutTache::Abandonnee)->count();
+        $tenus = Tache::query()->whereBetween('echeance_at', [$debut, $fin])->where('statut', StatutTache::Faite)->count();
+
+        return ['tenus' => $tenus, 'pris' => $pris, 'taux' => $pris > 0 ? (int) round($tenus / $pris * 100) : 100];
+    }
+}

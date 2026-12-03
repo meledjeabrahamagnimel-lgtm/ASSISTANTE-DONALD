@@ -1,0 +1,23 @@
+{
+  "name": "Donalde — Secrétaire générale",
+  "short_name": "Donalde",
+  "description": "Super-assistante de KEYMAN Constant : tâches, agenda, finances, plan de match et rituels quotidiens.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FFD700",
+  "icons": [
+    { "src": "/images/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/images/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/images/icone-masquable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/images/icone.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Parler à Donalde", "url": "/donalde", "icons": [{ "src": "/images/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Tâches du jour", "url": "/taches?vue=jour" },
+    { "name": "Finances", "url": "/finances" }
+  ]
+}

@@ -7,11 +7,12 @@ export default defineConfig({
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.js'],
-            refresh: true,
+            refresh: ['Modules/**/resources/views/**', 'resources/views/**'],
             fonts: [
-                bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
-                }),
+                bunny('Plus Jakarta Sans', { weights: [400, 500, 600, 700, 800] }),
+                bunny('Sora', { weights: [600, 700, 800] }),
+                bunny('JetBrains Mono', { weights: [500, 700] }),
+                bunny('Mrs Saint Delafield', { weights: [400] }),
             ],
         }),
         tailwindcss(),

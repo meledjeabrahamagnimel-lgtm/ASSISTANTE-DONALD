@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/finances",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Finances\\": "app/",
+            "Modules\\Finances\\Database\\Factories\\": "database/factories/",
+            "Modules\\Finances\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Finances\\Tests\\": "tests/"
+        }
+    }
+}

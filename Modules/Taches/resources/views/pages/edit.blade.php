@@ -1,0 +1,13 @@
+<x-core::layouts.app titre="Modifier la tâche">
+    <a href="{{ route('taches.index') }}" class="btn btn-texte btn-sm mb-4"><x-core::icone nom="retour" /> Tâches</a>
+    <x-core::titre surtitre="Modifier" :titre="$tache->titre" />
+    <form method="POST" action="{{ route('taches.update', $tache) }}" class="carte p-6 max-w-3xl">
+        @csrf @method('PUT')
+        @include('taches::partials.formulaire')
+        <div class="flex justify-between gap-2 mt-6">
+            <button form="supprimer" class="btn btn-texte text-alerte"><x-core::icone nom="poubelle" /> Retirer</button>
+            <button class="btn btn-noir"><x-core::icone nom="check" /> Enregistrer</button>
+        </div>
+    </form>
+    <form id="supprimer" method="POST" action="{{ route('taches.destroy', $tache) }}" onsubmit="return confirm('Retirer cette tâche ?')">@csrf @method('DELETE')</form>
+</x-core::layouts.app>

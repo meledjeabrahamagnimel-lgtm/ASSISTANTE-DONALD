@@ -1,0 +1,66 @@
+<?php
+
+namespace Modules\Core\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Modules\Core\Models\AuditLog;
+use Modules\Core\Models\Setting;
+
+class ReglagesController extends Controller
+{
+    /**
+     * Réglages modifiables, avec leur valeur par défaut.
+     *
+     * @return array<string, array{libelle: string, defaut: string, type: string, aide?: string}>
+     */
+    public static function definitions(): array
+    {
+        return [
+            'rituels.briefing' => ['libelle' => 'Briefing du matin', 'defaut' => '07:00', 'type' => 'time'],
+            'rituels.relance_debut' => ['libelle' => 'Première relance', 'defaut' => '09:00', 'type' => 'time'],
+            'rituels.relance_fin' => ['libelle' => 'Dernière relance', 'defaut' => '17:00', 'type' => 'time'],
+            'rituels.relance_intervalle' => ['libelle' => 'Intervalle des relances (heures)', 'defaut' => '2', 'type' => 'number'],
+            'rituels.rapport' => ['libelle' => 'Rapport du soir', 'defaut' => '18:30', 'type' => 'time'],
+            'rituels.preparation' => ['libelle' => 'Préparation du lendemain', 'defaut' => '21:00', 'type' => 'time'],
+            'finances.seuil_alerte' => ['libelle' => 'Seuil d\'alerte de trésorerie (FCFA)', 'defaut' => '100000', 'type' => 'number'],
+            'finances.plafond_tirages' => ['libelle' => 'Plafond annuel des tirages sur le cabinet (FCFA)', 'defaut' => '2000000', 'type' => 'number'],
+        ];
+    }
+
+    public function index(): View
+    {
+        $reglages = [];
+        foreach (self::definitions() as $cle => $definition) {
+            $reglages[$cle] = $definition + ['valeur' => Setting::lire($cle, $definition['defaut'])];
+        }
+
+        return view('core::pages.reglages', [
+            'reglages' => $reglages,
+            'journal' => AuditLog::query()->latest()->limit(15)->get(),
+        ]);
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        $regles = [];
+        foreach (self::definitions() as $cle => $definition) {
+            $champ = str_replace('.', '__', $cle);
+            $regles[$champ] = $definition['type'] === 'time'
+                ? ['required', 'date_format:H:i']
+                : ['required', 'integer', 'min:0'];
+        }
+
+        $donnees = $request->validate($regles);
+
+        foreach ($donnees as $champ => $valeur) {
+            Setting::ecrire(str_replace('__', '.', $champ), (string) $valeur);
+        }
+
+        AuditLog::noter('reglages.modifies', null, $donnees);
+
+        return back()->with('succes', 'Réglages enregistrés.');
+    }
+}

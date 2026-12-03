@@ -1,0 +1,11 @@
+{
+    "name": "Rituels",
+    "alias": "rituels",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Rituels\\Providers\\RituelsServiceProvider"
+    ],
+    "files": []
+}

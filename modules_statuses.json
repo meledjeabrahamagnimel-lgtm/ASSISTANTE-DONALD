@@ -1,3 +1,11 @@
 {
-    "AssistanteDonald": true
+    "Core": true,
+    "Taches": true,
+    "Agenda": true,
+    "Rituels": true,
+    "Assistant": true,
+    "Finances": true,
+    "PlanDeMatch": true,
+    "Contacts": true,
+    "Integrations": true
 }

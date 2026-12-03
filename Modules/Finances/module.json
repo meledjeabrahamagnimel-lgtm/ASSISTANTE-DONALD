@@ -1,0 +1,11 @@
+{
+    "name": "Finances",
+    "alias": "finances",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Finances\\Providers\\FinancesServiceProvider"
+    ],
+    "files": []
+}
