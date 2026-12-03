@@ -5,6 +5,7 @@ namespace Modules\Core\Console;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
+use Modules\Core\Enums\Role;
 
 /**
  * Crée (ou met à jour) le compte unique du propriétaire de Donalde.
@@ -15,7 +16,8 @@ class CreerProprietaire extends Command
         {email : Adresse e-mail de connexion}
         {--nom=KEYMAN Constant : Nom affiché}
         {--telephone= : Numéro WhatsApp au format international (ex. 2250700000000)}
-        {--mot-de-passe= : Mot de passe (demandé si absent)}';
+        {--mot-de-passe= : Mot de passe (demandé si absent)}
+        {--super-admin : Donne le rôle de super administrateur (gestion de la plateforme)}';
 
     protected $description = 'Crée le compte du propriétaire de Donalde';
 
@@ -37,8 +39,12 @@ class CreerProprietaire extends Command
                 'password' => Hash::make($motDePasse),
             ],
         );
+        $utilisateur->forceFill([
+            'role' => $this->option('super-admin') ? Role::SuperAdmin : ($utilisateur->role ?? Role::Proprietaire),
+            'actif' => true,
+        ])->save();
 
-        $this->info("Compte prêt : {$utilisateur->email}");
+        $this->info("Compte prêt : {$utilisateur->email} ({$utilisateur->libelleRole()})");
 
         return self::SUCCESS;
     }

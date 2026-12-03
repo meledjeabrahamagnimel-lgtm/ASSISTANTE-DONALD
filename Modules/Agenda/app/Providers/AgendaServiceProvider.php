@@ -43,7 +43,7 @@ class AgendaServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
-        $this->app->make(Navigation::class)->ajouter('agenda', 'Agenda', 'agenda.index', 'agenda', 30, true);
+        $this->app->make(Navigation::class)->ajouter('agenda', 'Agenda', 'agenda.index', 'agenda', 30, true, groupe: 'organisation');
         $this->app->make(Outils::class)->enregistrer(CreerEvenement::class, ListerAgenda::class);
         $this->app->make(Panneaux::class)->ajouter('agenda.jour', 'agenda::panneaux.jour', fn (): array => [
             'evenements' => Evenement::query()->entre(now()->startOfDay(), now()->endOfDay())->get(),

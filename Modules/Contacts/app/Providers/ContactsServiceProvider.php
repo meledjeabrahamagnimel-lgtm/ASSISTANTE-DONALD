@@ -23,7 +23,7 @@ class ContactsServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
-        $this->app->make(Navigation::class)->ajouter('contacts', 'Contacts', 'contacts.index', 'contacts', 70);
+        $this->app->make(Navigation::class)->ajouter('contacts', 'Contacts', 'contacts.index', 'contacts', 70, groupe: 'relations');
         $this->app->make(Outils::class)->enregistrer(PreparerMessage::class);
     }
 }
