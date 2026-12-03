@@ -11,13 +11,13 @@
 
     {{-- Barre latérale (ordinateur) --}}
     <aside class="barre-laterale hidden lg:flex fixed inset-y-0 left-0 z-40 w-[272px] flex-col" aria-label="Navigation principale">
-        <a href="{{ route('core.aujourdhui') }}" class="px-6 pt-6 pb-5 text-black no-underline" aria-label="Accueil Donalde">
+        <a href="{{ route('core.aujourdhui') }}" class="px-6 pt-5 pb-4 text-black no-underline" aria-label="Accueil Donalde">
             <x-core::marque compacte />
         </a>
-        <nav class="flex-1 overflow-y-auto px-3 pb-4 flex flex-col gap-5">
+        <nav class="flex-1 overflow-y-auto px-3 pb-3 flex flex-col gap-3">
             @foreach($navigationGroupes as $groupe)
                 <div>
-                    <p class="micro text-gris px-3 mb-1.5">{{ $groupe['libelle'] }}</p>
+                    <p class="micro text-gris px-3 mb-1">{{ $groupe['libelle'] }}</p>
                     <ul class="flex flex-col gap-0.5">
                         @foreach($groupe['elements'] as $element)
                             <li>

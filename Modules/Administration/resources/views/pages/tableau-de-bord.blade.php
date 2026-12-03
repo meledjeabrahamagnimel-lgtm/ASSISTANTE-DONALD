@@ -30,9 +30,7 @@
                 <div class="p-5 border-b border-trait flex items-center justify-between"><div><p class="micro">Activité</p><h2 class="text-lg mt-1">Dernières actions</h2></div><a href="{{ route('admin.journal.index') }}" class="btn btn-blanc btn-sm">Journal</a></div>
                 @foreach($activite as $entree)
                     <div class="ligne text-sm">
-                        <span class="badge {{ $entree->acteur === 'donalde' ? 'b-or' : '' }}">{{ $entree->utilisateur?->name ?? $entree->acteur }}</span>
-                        <span class="flex-1 min-w-0 truncate">{{ $entree->action }}</span>
-                        <span class="aide whitespace-nowrap">{{ $entree->created_at->diffForHumans() }}</span>
+                        <span class="flex-1 min-w-0"><span class="block font-semibold">{{ $entree->libelle() }}</span><span class="aide block">{{ $entree->auteur() }} · {{ $entree->created_at->diffForHumans() }}</span></span>
                     </div>
                 @endforeach
             </section>

@@ -19,9 +19,99 @@ class AuditLog extends Model
 
     protected $fillable = ['user_id', 'acteur', 'action', 'cible_type', 'cible_id', 'details', 'ip', 'agent', 'empreinte_precedente', 'empreinte', 'created_at', 'updated_at'];
 
+    /**
+     * Libellés lisibles des actions journalisées (repli : « objet · verbe »).
+     *
+     * @var array<string, string>
+     */
+    public const LIBELLES = [
+        'securite.connexion' => 'Connexion',
+        'securite.deconnexion' => 'Déconnexion',
+        'securite.connexion_echouee' => 'Connexion refusée',
+        'securite.connexion_bloquee' => 'Connexion bloquée (trop d’essais)',
+        'securite.confirmation' => 'Identité confirmée',
+        'securite.confirmation_echouee' => 'Confirmation refusée',
+        'securite.double_auth_activee' => 'Double authentification activée',
+        'securite.double_auth_desactivee' => 'Double authentification désactivée',
+        'securite.double_auth_echouee' => 'Code de double authentification erroné',
+        'securite.codes_secours_regeneres' => 'Codes de secours régénérés',
+        'securite.mot_de_passe_modifie' => 'Mot de passe modifié',
+        'securite.mot_de_passe_reinitialise' => 'Mot de passe réinitialisé',
+        'securite.autres_appareils_deconnectes' => 'Autres appareils déconnectés',
+        'securite.appareil_revoque' => 'Appareil mobile déconnecté',
+        'securite.ip_bloquee' => 'Adresse IP bloquée (robot)',
+        'administration.connexion_modifiee' => 'Clé de connexion modifiée',
+        'administration.coffre_cle_ajoutee' => 'Clé ajoutée au coffre',
+        'administration.coffre_cle_remplacee' => 'Clé du coffre remplacée',
+        'administration.coffre_cle_supprimee' => 'Clé du coffre supprimée',
+        'administration.utilisateur_cree' => 'Utilisateur créé',
+        'administration.utilisateur_modifie' => 'Utilisateur modifié',
+        'administration.double_auth_reinitialisee' => 'Double authentification réinitialisée',
+        'administration.journal_verifie' => 'Journal vérifié',
+        'mobile.version_publiee' => 'Version de l’application publiée',
+        'mobile.version_retiree' => 'Version de l’application retirée',
+        'mobile.version_supprimee' => 'Version de l’application supprimée',
+        'tache.creee' => 'Tâche créée',
+        'tache.modifiee' => 'Tâche modifiée',
+        'tache.basculee' => 'Tâche cochée / décochée',
+        'tache.reportee' => 'Tâche reportée',
+        'tache.supprimee' => 'Tâche supprimée',
+        'evenement.cree' => 'Rendez-vous ajouté',
+        'evenement.modifie' => 'Rendez-vous modifié',
+        'evenement.supprime' => 'Rendez-vous supprimé',
+        'mouvement.cree' => 'Mouvement saisi',
+        'mouvement.propose' => 'Mouvement proposé par Donalde',
+        'mouvement.valide' => 'Mouvement validé',
+        'mouvement.supprime' => 'Mouvement supprimé',
+        'transfert.interne' => 'Transfert entre comptes',
+        'paiement.cree' => 'Paiement récurrent ajouté',
+        'paiement.paye' => 'Paiement réglé',
+        'budget.ligne' => 'Prévision budgétaire',
+        'finances.coordonnees_consultees' => 'Coordonnées bancaires consultées',
+        'finances.coordonnees_modifiees' => 'Coordonnées bancaires modifiées',
+        'tiers.cree' => 'Fiche tiers créée',
+        'tiers.modifie' => 'Fiche tiers modifiée',
+        'tiers.supprime' => 'Fiche tiers supprimée',
+        'tiers.coordonnees_consultees' => 'Coordonnées bancaires d’un tiers consultées',
+        'tiers.coordonnees_modifiees' => 'Coordonnées bancaires d’un tiers modifiées',
+        'mission.creee' => 'Mission ajoutée',
+        'mission.modifiee' => 'Mission modifiée',
+        'mission.supprimee' => 'Mission supprimée',
+        'mission.echeance_traitee' => 'Échéance de mission traitée',
+        'contact.cree' => 'Contact ajouté',
+        'message.prepare' => 'Message préparé',
+        'whatsapp.rituel_envoye' => 'Rituel envoyé sur WhatsApp',
+        'reglages.modifies' => 'Réglages modifiés',
+        'routine.creee' => 'Routine créée',
+        'routine.pointee' => 'Routine pointée',
+        'projet.cree' => 'Projet créé',
+        'projet.modifie' => 'Projet modifié',
+        'objectif.cree' => 'Objectif créé',
+    ];
+
     protected function casts(): array
     {
         return ['details' => 'array'];
+    }
+
+    public function libelle(): string
+    {
+        if (isset(self::LIBELLES[$this->action])) {
+            return self::LIBELLES[$this->action];
+        }
+
+        [$objet, $verbe] = array_pad(explode('.', $this->action, 2), 2, '');
+
+        return trim(ucfirst($objet).($verbe !== '' ? ' · '.str_replace('_', ' ', $verbe) : ''));
+    }
+
+    public function auteur(): string
+    {
+        return match ($this->acteur) {
+            'donalde' => 'Donalde',
+            'systeme' => 'Système',
+            default => $this->utilisateur?->name ?? 'Utilisateur',
+        };
     }
 
     /**

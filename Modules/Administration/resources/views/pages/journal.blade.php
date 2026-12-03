@@ -19,8 +19,8 @@
             @forelse($entrees as $e)
                 <tr>
                     <td class="whitespace-nowrap">{{ $e->created_at->format('d/m/Y H:i:s') }}</td>
-                    <td><span class="badge {{ $e->acteur === 'donalde' ? 'b-or' : '' }}">{{ $e->utilisateur?->name ?? $e->acteur }}</span></td>
-                    <td>{{ $e->action }}</td>
+                    <td><span class="badge {{ $e->acteur === 'donalde' ? 'b-or' : 'b-contour' }}">{{ $e->auteur() }}</span></td>
+                    <td>{{ $e->libelle() }} <span class="aide block font-mono">{{ $e->action }}</span></td>
                     <td class="chiffre text-xs">{{ $e->ip ?? '—' }}</td>
                     <td class="chiffre text-xs muted">{{ $e->empreinte ? substr($e->empreinte, 0, 12).'…' : '—' }}</td>
                 </tr>

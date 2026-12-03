@@ -116,9 +116,9 @@ class Tresorerie
             ->groupBy('mouvements.sens', 'mouvements.poste')
             ->selectRaw('mouvements.sens as sens, mouvements.poste as poste, sum(mouvements.montant) as total')
             ->get()
-            ->keyBy(fn ($l) => $l->sens.'|'.$l->poste);
+            ->keyBy(fn (Mouvement $l) => $l->sens->value.'|'.$l->poste);
 
-        $prevus = LigneBudget::query()->where(compact('perimetre', 'annee', 'mois'))->get()->keyBy(fn ($l) => $l->sens.'|'.$l->poste);
+        $prevus = LigneBudget::query()->where(compact('perimetre', 'annee', 'mois'))->get()->keyBy(fn (LigneBudget $l) => $l->sens.'|'.$l->poste);
 
         return $prevus->keys()->merge($realises->keys())->unique()->sort()->values()->map(function (string $cle) use ($prevus, $realises): array {
             [$sens, $poste] = explode('|', $cle, 2);
