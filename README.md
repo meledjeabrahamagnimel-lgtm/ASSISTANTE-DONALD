@@ -21,11 +21,13 @@ scripts/creer-acces.sh                            # crée super admin + administ
 composer run dev
 ```
 
-Le super administrateur active sa double authentification (menu **Sécurité**), puis renseigne les clés dans **Administration › Connexions** (chiffrées en base) ou dans `.env`.
+Le super administrateur active sa double authentification (menu **Sécurité**), puis renseigne les clés dans **Administration › Connexions** et **Coffre de clés** (chiffrées en base, sans toucher au code) ou dans `.env`.
+
+Chemins non standard (réglables) : console d'administration `/console-dck` (`DONALDE_CHEMIN_ADMIN`), API `/passerelle` (`DONALDE_CHEMIN_API`). L'application Android se télécharge sur `/application` ; API mobile : [docs/API-MOBILE.md](docs/API-MOBILE.md).
 
 ## Modules
 
-`Modules/` : Core, Taches, Agenda, Finances, PlanDeMatch, Contacts, Tiers (clients, fournisseurs), Assistant, Rituels, Integrations (WhatsApp, applications Flow), Administration (super admin). Chaque module s'inscrit dans les registres de Core (menu, cartes, outils de Donalde, rubriques des rapports).
+`Modules/` : Core, Taches, Agenda, Finances, PlanDeMatch, Contacts, Tiers (clients, fournisseurs, missions du cabinet), Assistant, Rituels, Integrations (WhatsApp, applications Flow), Administration (super admin, coffre de clés), Mobile (API v1, APK). Chaque module s'inscrit dans les registres de Core (menu, cartes, outils de Donalde, rubriques des rapports).
 
 ## Commandes utiles
 

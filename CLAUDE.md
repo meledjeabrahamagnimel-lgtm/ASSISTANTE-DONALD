@@ -136,4 +136,6 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Tests de module dans `Modules/*/tests/Feature` (suite `Modules` de phpunit.xml).
 - Branches : une par module ou chantier, nom clair sans préfixe d'outil (`module-tiers`, `securite-donnees`) ; pousser la branche puis la fusionner dans `main` une fois testée. Toujours récupérer `origin` avant de commencer.
 - Sécurité : aucun secret ni détail serveur dans les vues ; champs sensibles en cast `encrypted` + `#[Hidden]` ; actions sensibles derrière le middleware `confirmation` ; pas de gestionnaire JS en ligne (CSP) : utiliser `data-confirmer` / `data-soumission-auto`.
+- Chemins : administration et API sous `config('core.chemins.*')` (jamais `/admin` ni `/api` en dur) ; API mobile v1 dans le module Mobile, middleware `jeton-mobile`, réponses via API Resources.
+- Clés : catalogue `administration.catalogue` (surcharge la config) ou coffre libre `Coffre::lire('nom')` ; jamais de clé dans le code.
 - Rôles : `Modules\Core\Enums\Role` ; Gate `administrer` (super admin). Composer en root : `COMPOSER_ALLOW_SUPERUSER=1` (sinon le plugin de fusion des modules est désactivé).

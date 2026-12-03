@@ -9,5 +9,6 @@
     "Contacts": true,
     "Integrations": true,
     "Administration": true,
-    "Tiers": true
+    "Tiers": true,
+    "Mobile": true
 }

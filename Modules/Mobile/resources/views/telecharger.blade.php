@@ -1,0 +1,36 @@
+<x-core::layouts.auth titre="Application mobile">
+    <p class="micro">Application Android</p>
+    <h2 class="script text-5xl mt-2">Donalde sur votre téléphone</h2>
+    <p class="aide mt-3">Briefing, tâches, agenda, échéances clients et Donalde à portée de voix, partout.</p>
+
+    @if($version)
+        <div class="mt-6 flex flex-col gap-3">
+            <a href="{{ route('mobile.telecharger.fichier') }}" class="btn btn-noir w-full justify-center" data-sans-prechargement download>
+                <x-core::icone nom="fleche" class="rotate-90" /> Télécharger l’APK · v{{ $version->version }}
+            </a>
+            <p class="aide text-center">{{ $version->tailleLisible() }} · publiée le {{ $version->created_at->translatedFormat('j F Y') }}</p>
+        </div>
+
+        @if($version->notes)
+            <div class="mt-6 border-t border-trait pt-4">
+                <p class="micro">Nouveautés</p>
+                <p class="text-sm mt-2 whitespace-pre-line">{{ $version->notes }}</p>
+            </div>
+        @endif
+
+        <ol class="mt-6 border-t border-trait pt-4 text-sm flex flex-col gap-2 list-decimal pl-5">
+            <li>Ouvrez le fichier téléchargé sur votre téléphone Android.</li>
+            <li>Autorisez l’installation depuis cette source si Android le demande.</li>
+            <li>Connectez-vous avec vos identifiants Donalde (et votre code de double authentification).</li>
+        </ol>
+        <p class="aide mt-4 break-all"><x-core::icone nom="bouclier" taille="12" /> Empreinte SHA-256 : <code>{{ $version->sha256 }}</code></p>
+    @else
+        <div class="mt-6 carte p-5 text-center">
+            <x-core::icone nom="horloge" />
+            <p class="font-semibold mt-2">L’application arrive bientôt.</p>
+            <p class="aide">En attendant, ajoutez Donalde à l’écran d’accueil depuis votre navigateur.</p>
+        </div>
+    @endif
+
+    <p class="mt-6 text-center text-sm"><a href="{{ route('login') }}">Retour à la connexion</a></p>
+</x-core::layouts.auth>
