@@ -8,6 +8,8 @@ use Modules\Core\Http\Middleware\BloquerSondes;
 use Modules\Core\Http\Middleware\CompteActif;
 use Modules\Core\Http\Middleware\EnTetesSecurite;
 
+require __DIR__.'/modules.php';
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
