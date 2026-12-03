@@ -132,8 +132,6 @@
     /* Page de connexion */
     .vitrine-connexion { background: radial-gradient(circle at 85% 10%, #FFE866 0, transparent 38%), linear-gradient(160deg, #FFF8D6 0%, #FEF9E7 45%, #FFFFFF 100%); border-right: 1px solid #F3E7A8; }
     .vitrine-connexion::after { content: ''; position: absolute; inset: 0; background-image: linear-gradient(to right, rgba(242,194,0,.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(242,194,0,.12) 1px, transparent 1px); background-size: 48px 48px; pointer-events: none; }
-    .message-donalde { background: #FFFFFF; border: 1px solid #F0E3A0; border-radius: 18px; border-bottom-left-radius: 6px; padding: 14px 16px; box-shadow: 0 8px 24px rgba(92,67,0,.08); }
-    .pastille-d { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; background: #000000; color: #FFD700; font: 800 11px var(--font-display); }
 
     /* Barre latérale */
     .barre-laterale { background: rgba(255,255,255,.94); border-right: 1px solid #E0E0E0; backdrop-filter: blur(14px); }

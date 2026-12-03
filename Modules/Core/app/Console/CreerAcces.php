@@ -76,7 +76,8 @@ class CreerAcces extends Command
                 continue;
             }
             [$cle, $valeur] = explode('=', $ligne, 2);
-            $valeurs[trim($cle)] = trim(trim($valeur), "\"'");
+            $cle = trim(str_replace("\u{FEFF}", '', $cle));
+            $valeurs[$cle] = trim(trim($valeur), "\"'");
         }
 
         return $valeurs;
