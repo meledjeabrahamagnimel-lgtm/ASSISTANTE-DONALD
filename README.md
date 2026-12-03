@@ -6,6 +6,9 @@ Super-assistante de KEYMAN Constant (cabinet DC-KNOWING) : tâches, agenda, fina
 
 - Plan détaillé : [docs/PLAN.md](docs/PLAN.md)
 - Cahier des charges : [docs/cahier-des-charges.md](docs/cahier-des-charges.md)
+- Sécurité des données (et plan paiements) : [docs/SECURITE.md](docs/SECURITE.md)
+- Déploiement sur le VPS : [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md)
+- WhatsApp (numéro API, numéro du boss, numéro du cabinet) : [docs/WHATSAPP.md](docs/WHATSAPP.md)
 
 ## Démarrer
 
@@ -14,14 +17,15 @@ composer install && npm install && npm run build
 cp .env.example .env && php artisan key:generate
 php artisan migrate --seed
 php artisan donalde:proprietaire votre@email --nom="KEYMAN Constant"
+php artisan donalde:proprietaire admin@email --nom="Administrateur" --super-admin
 composer run dev
 ```
 
-Renseignez ensuite les clés dans `.env` (Claude, ElevenLabs, Google, WhatsApp, TaskFlow) ; l'écran **Connexions** montre ce qui est branché.
+Le super administrateur active sa double authentification (menu **Sécurité**), puis renseigne les clés dans **Administration › Connexions** (chiffrées en base) ou dans `.env`.
 
 ## Modules
 
-`Modules/` : Core, Taches, Agenda, Finances, PlanDeMatch, Contacts, Assistant, Rituels, Integrations. Chaque module s'inscrit dans les registres de Core (menu, cartes, outils de Donalde, rubriques des rapports).
+`Modules/` : Core, Taches, Agenda, Finances, PlanDeMatch, Contacts, Tiers (clients, fournisseurs), Assistant, Rituels, Integrations (WhatsApp, applications Flow), Administration (super admin). Chaque module s'inscrit dans les registres de Core (menu, cartes, outils de Donalde, rubriques des rapports).
 
 ## Commandes utiles
 
@@ -30,4 +34,9 @@ Renseignez ensuite les clés dans `.env` (Claude, ElevenLabs, Google, WhatsApp, 
 | `php artisan donalde:rituel briefing` | Produire un briefing (aussi `relance`, `rapport`, `preparation`) |
 | `php artisan schedule:list` | Voir les heures des rituels |
 | `php artisan donalde:voix:cloner` | Cloner la voix de Donalde (ElevenLabs, consentement requis) |
+| `php artisan donalde:audit:verifier` | Vérifier que le journal d'audit n'a pas été altéré |
 | `php artisan test --compact` | Lancer les tests |
+
+## Branches
+
+Une branche par module ou chantier, nommée clairement (`module-tiers`, `securite-donnees`, `module-clonage-de-voix`…), poussée puis fusionnée dans `main` dès que le travail est terminé et testé.

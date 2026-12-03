@@ -5,7 +5,9 @@ return [
 
     /*
     | Canaux d'envoi des rituels. « database » alimente la cloche de l'application.
-    | WhatsApp (modèles approuvés par Meta) s'ajoute en V2 via le module Integrations.
+    | « whatsapp » envoie au propriétaire depuis le numéro API de Donalde (module
+    | Integrations) : texte libre dans les 24 h suivant son dernier message, sinon
+    | modèle approuvé par Meta (WHATSAPP_TEMPLATE_RITUEL).
     */
     'canaux' => array_filter(explode(',', (string) env('DONALDE_CANAUX_RITUELS', 'database,mail'))),
 ];

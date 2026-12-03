@@ -40,6 +40,7 @@ class WhatsAppController extends Controller
                         continue;
                     }
 
+                    $whatsApp->noterMessageProprietaire();
                     TraiterMessageWhatsApp::dispatch($message);
                 }
             }

@@ -2,9 +2,11 @@
 
 namespace Modules\Integrations\Providers;
 
+use Illuminate\Notifications\ChannelManager;
 use Modules\Core\Support\Navigation;
 use Modules\Core\Support\Outils;
 use Modules\Integrations\Contracts\TaskFlow;
+use Modules\Integrations\Notifications\CanalWhatsApp;
 use Modules\Integrations\Outils\ConsulterTaskFlow;
 use Modules\Integrations\Services\TaskFlowHttp;
 use Nwidart\Modules\Support\ModuleServiceProvider;
@@ -26,6 +28,11 @@ class IntegrationsServiceProvider extends ModuleServiceProvider
         parent::register();
 
         $this->app->bind(TaskFlow::class, TaskFlowHttp::class);
+
+        // Canal « whatsapp » pour les notifications (rituels) : propriétaire uniquement.
+        $this->app->afterResolving(ChannelManager::class, function (ChannelManager $canaux, $app): void {
+            $canaux->extend('whatsapp', fn () => $app->make(CanalWhatsApp::class));
+        });
     }
 
     public function boot(): void
