@@ -2,6 +2,7 @@
 
 namespace Modules\Administration\Providers;
 
+use Modules\Administration\Services\Coffre;
 use Modules\Administration\Services\Connexions;
 use Modules\Core\Support\Navigation;
 use Nwidart\Modules\Support\ModuleServiceProvider;
@@ -23,6 +24,7 @@ class AdministrationServiceProvider extends ModuleServiceProvider
         parent::register();
 
         $this->app->singleton(Connexions::class);
+        $this->app->singleton(Coffre::class);
     }
 
     public function boot(): void
