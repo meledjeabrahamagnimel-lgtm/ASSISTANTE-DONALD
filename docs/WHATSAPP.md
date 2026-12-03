@@ -11,7 +11,7 @@
 Un compte WhatsApp normal **peut recevoir** des messages d'un numéro API et lui répondre : c'est le fonctionnement standard de WhatsApp Business Platform. Le numéro personnel de Constant n'a donc pas besoin d'API.
 
 ```
-WhatsApp normal de Constant  ⇄  Numéro API « Donalde »  ⇄  webhook /api/webhooks/whatsapp  ⇄  Donalde (Claude)
+WhatsApp normal de Constant  ⇄  Numéro API « Donalde »  ⇄  webhook /passerelle/webhooks/whatsapp (préfixe DONALDE_CHEMIN_API)  ⇄  Donalde (Claude)
 ```
 
 ## Règle des 24 heures (imposée par Meta)

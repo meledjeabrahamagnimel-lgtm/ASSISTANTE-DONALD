@@ -77,7 +77,7 @@ En production, une seule tâche cron : `* * * * * cd /chemin && php artisan sche
 | Cerveau Claude | `ANTHROPIC_API_KEY` | Donalde comprend, range, rédige. Sans clé : saisie manuelle uniquement |
 | Voix clonée | `ELEVENLABS_API_KEY` puis `php artisan donalde:voix:cloner` → `ELEVENLABS_VOICE_ID` | La voix de référence est dans `Modules/Assistant/resources/voix/`. **Cloner une voix exige le consentement écrit de la personne enregistrée.** |
 | Google Agenda | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `GOOGLE_CALENDAR_*` | Synchro des rendez-vous par pôle |
-| WhatsApp | `WHATSAPP_*` ; webhook `https://votre-domaine/api/webhooks/whatsapp` | Parler à Donalde depuis WhatsApp |
+| WhatsApp | `WHATSAPP_*` ; webhook `https://votre-domaine/passerelle/webhooks/whatsapp (préfixe DONALDE_CHEMIN_API)` | Parler à Donalde depuis WhatsApp |
 | TaskFlow | `TASKFLOW_URL`, `TASKFLOW_TOKEN` (Sanctum, lecture seule) | Dossiers du cabinet dans les briefings |
 | E-mail | `MAIL_*` (SMTP LWS) | Briefings par mail |
 

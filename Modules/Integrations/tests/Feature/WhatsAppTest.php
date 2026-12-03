@@ -25,16 +25,16 @@ class WhatsAppTest extends TestCase
 
     public function test_meta_verifie_le_webhook(): void
     {
-        $this->get('/api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=jeton-test&hub.challenge=12345')
+        $this->get(route('api.whatsapp.verifier').'?hub.mode=subscribe&hub.verify_token=jeton-test&hub.challenge=12345')
             ->assertOk()->assertSee('12345');
 
-        $this->get('/api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=faux&hub.challenge=12345')
+        $this->get(route('api.whatsapp.verifier').'?hub.mode=subscribe&hub.verify_token=faux&hub.challenge=12345')
             ->assertForbidden();
     }
 
     public function test_une_signature_invalide_est_rejetee(): void
     {
-        $this->postJson('/api/webhooks/whatsapp', $this->charge('2250700000001'), ['X-Hub-Signature-256' => 'sha256=faux'])
+        $this->postJson(route('api.whatsapp.recevoir'), $this->charge('2250700000001'), ['X-Hub-Signature-256' => 'sha256=faux'])
             ->assertForbidden();
     }
 
@@ -63,7 +63,7 @@ class WhatsAppTest extends TestCase
     {
         $contenu = json_encode($charge);
 
-        return $this->call('POST', '/api/webhooks/whatsapp', [], [], [], [
+        return $this->call('POST', route('api.whatsapp.recevoir'), [], [], [], [
             'CONTENT_TYPE' => 'application/json',
             'HTTP_X_HUB_SIGNATURE_256' => 'sha256='.hash_hmac('sha256', $contenu, 'secret-test'),
         ], $contenu);

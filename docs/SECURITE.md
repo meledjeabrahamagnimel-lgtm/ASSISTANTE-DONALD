@@ -34,6 +34,11 @@ Donalde concentre la vie professionnelle, personnelle, familiale, religieuse et 
 - Les coordonnées bancaires ne sont **jamais** transmises à l'IA (attribut caché, outils sans accès).
 - Secrets d'intégration uniquement dans `.env` (jamais dans le code ni le dépôt).
 
+### Chemins et robots
+- Espace super admin et API sous des chemins non standard, réglables par serveur (`DONALDE_CHEMIN_ADMIN`, `DONALDE_CHEMIN_API`) : `/admin`, `/api/v1`, `/superadmin` n'existent pas.
+- L'administration répond **404** à quiconque n'est pas super admin connecté : son existence n'est pas révélée.
+- Pièges à robots : les chemins sondés (`/wp-admin`, `/.env`, `/phpmyadmin`, `*.php`…) répondent 404 ; au-delà de 8 sondes en 1 h, l'adresse IP est bloquée 1 h et l'événement est journalisé.
+
 ### Entrées externes
 - Webhook WhatsApp : signature HMAC `X-Hub-Signature-256` vérifiée en temps constant, seuls les messages du numéro propriétaire sont traités, débit limité.
 - Contenus tiers (WhatsApp, TaskFlow, e-mails) traités comme des **données**, jamais comme des instructions ; les outils de l'IA ne peuvent rien exécuter d'irréversible (protection contre l'injection de consignes).

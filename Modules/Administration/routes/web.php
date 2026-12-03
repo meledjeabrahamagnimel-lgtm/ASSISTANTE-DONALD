@@ -7,11 +7,12 @@ use Modules\Administration\Http\Controllers\TableauDeBordController;
 use Modules\Administration\Http\Controllers\UtilisateursController;
 
 /*
-| Espace super administrateur : rôle, double authentification active et
+| Espace super administrateur, sous un chemin non standard (core.chemins) :
+| invisible (404) pour tout autre visiteur, puis double authentification et
 | confirmation renforcée de moins de 30 minutes.
 */
-Route::middleware(['auth', 'can:administrer', 'double-auth', 'confirmation:30'])
-    ->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['reserve-admin', 'double-auth', 'confirmation:30'])
+    ->prefix(config('core.chemins.administration', 'console-dck'))->name('admin.')->group(function () {
         Route::get('/', TableauDeBordController::class)->name('index');
 
         Route::get('/connexions', [ConnexionsController::class, 'index'])->name('connexions.index');
