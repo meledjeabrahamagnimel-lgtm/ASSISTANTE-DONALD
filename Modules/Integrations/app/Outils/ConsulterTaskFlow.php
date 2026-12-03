@@ -27,7 +27,7 @@ class ConsulterTaskFlow implements OutilDonalde
     public function executer(array $arguments): array
     {
         if (! $this->taskFlow->estConfigure()) {
-            return ['ok' => false, 'resume' => "TaskFlow n'est pas encore connecté (TASKFLOW_URL et TASKFLOW_TOKEN)."];
+            return ['ok' => false, 'resume' => "TaskFlow n'est pas encore connecté : l'administrateur doit renseigner son adresse et son jeton."];
         }
 
         $taches = $this->taskFlow->tachesOuvertes();

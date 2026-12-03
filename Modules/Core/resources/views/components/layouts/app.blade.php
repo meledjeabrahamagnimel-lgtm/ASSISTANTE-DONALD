@@ -31,7 +31,7 @@
             @endforeach
         </nav>
         <div class="border-t border-trait p-3 flex items-center gap-3">
-            <span class="avatar" aria-hidden="true">{{ str($utilisateur?->name ?? 'D')->substr(0, 1)->upper() }}</span>
+            <span class="avatar-carre" aria-hidden="true">{{ str($utilisateur?->name ?? 'D')->substr(0, 1)->upper() }}</span>
             <div class="min-w-0 flex-1">
                 <p class="text-sm font-bold truncate m-0">{{ $utilisateur?->name }}</p>
                 <p class="text-xs muted truncate m-0">{{ $utilisateur?->libelleRole() }}</p>

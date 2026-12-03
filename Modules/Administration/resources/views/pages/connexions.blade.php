@@ -1,0 +1,35 @@
+<x-core::layouts.app titre="Connexions">
+    <x-core::titre surtitre="Super administration" titre="Connexions et clés" sous="Les valeurs saisies ici sont chiffrées (AES-256) et priment sur le fichier .env. Une clé secrète n'est jamais réaffichée : laisser vide pour la conserver." />
+    @include('administration::partials.onglets')
+
+    <div class="grid xl:grid-cols-2 gap-6 items-start">
+        @foreach($services as $cle => $service)
+            <form method="POST" action="{{ route('admin.connexions.update', $cle) }}" class="carte p-6 flex flex-col gap-4" autocomplete="off">
+                @csrf @method('PUT')
+                <div class="flex items-start gap-3">
+                    <span class="avatar-carre"><x-core::icone :nom="$service['icone']" /></span>
+                    <div class="min-w-0"><h2 class="text-lg">{{ $service['libelle'] }}</h2><p class="aide">{{ $service['description'] }}</p></div>
+                </div>
+                @foreach($service['champs'] as $cleChamp => $champ)
+                    <div>
+                        <x-core::champ :nom="$champ['nom']" :libelle="$champ['libelle']" :type="$champ['secret'] ? 'password' : 'text'" :valeur="$champ['valeur']"
+                            :placeholder="$champ['secret'] && $champ['source'] ? '•••••••• (configuré)' : ''" autocomplete="off" />
+                        <div class="flex items-center justify-between mt-1 text-xs">
+                            <span class="muted">
+                                @switch($champ['source'])
+                                    @case('base') <x-core::icone nom="cadenas" taille="12" /> Enregistré ici (chiffré) @break
+                                    @case('env') Défini dans le fichier .env du serveur @break
+                                    @default Non renseigné
+                                @endswitch
+                            </span>
+                            @if($champ['source'] === 'base')
+                                <label class="flex items-center gap-1"><input type="checkbox" name="effacer[]" value="{{ $champ['nom'] }}" class="accent-black"> Effacer</label>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+                <div class="flex justify-end"><button class="btn btn-noir btn-sm"><x-core::icone nom="cadenas" /> Enregistrer</button></div>
+            </form>
+        @endforeach
+    </div>
+</x-core::layouts.app>

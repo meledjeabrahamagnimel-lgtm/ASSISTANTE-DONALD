@@ -135,7 +135,7 @@
     .lien-lateral:hover { background: #FEF9E7; color: #000000; }
     .lien-lateral.actif { background: #000000; color: #FFFFFF; font-weight: 700; }
     .lien-lateral.actif .ic { color: #FFD700; }
-    .avatar { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex: none; border-radius: 12px; background: #FFD700; color: #000000; font: 800 15px var(--font-display); }
+    .avatar-carre { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex: none; border-radius: 12px; background: #FFD700; color: #000000; font: 800 15px var(--font-display); }
     .navbtn.actif { border-color: #000000; background: #FFFFFF; }
 
     .onglets-mobiles a { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 10px var(--font-sans); color: #525252; text-decoration: none; padding: 6px 0; }
