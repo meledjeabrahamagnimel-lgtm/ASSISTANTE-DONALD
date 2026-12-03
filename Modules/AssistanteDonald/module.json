@@ -1,0 +1,11 @@
+{
+    "name": "AssistanteDonald",
+    "alias": "assistantedonald",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\AssistanteDonald\\Providers\\AssistanteDonaldServiceProvider"
+    ],
+    "files": []
+}
