@@ -1,0 +1,103 @@
+<?php
+
+/*
+| Catalogue des connexions réglables depuis l'espace d'administration.
+| Chaque champ correspond à une clé de configuration ; la valeur saisie est
+| chiffrée en base et prime sur le fichier .env. Les secrets ne sont jamais
+| réaffichés : seul « configuré » apparaît.
+*/
+return [
+    'name' => 'Administration',
+
+    'catalogue' => [
+        'claude' => [
+            'libelle' => 'Cerveau Claude (Anthropic)',
+            'description' => 'Compréhension, rédaction, appels d’outils. Fixer un plafond de dépense dans la console Anthropic.',
+            'icone' => 'donalde',
+            'champs' => [
+                'assistant.claude.cle_api' => ['libelle' => 'Clé API', 'secret' => true],
+                'assistant.claude.modele' => ['libelle' => 'Modèle', 'secret' => false],
+            ],
+        ],
+        'voix' => [
+            'libelle' => 'Voix de Donalde (ElevenLabs)',
+            'description' => 'Voix clonée, avec l’accord écrit de la personne enregistrée.',
+            'icone' => 'son',
+            'champs' => [
+                'assistant.voix.cle_api' => ['libelle' => 'Clé API', 'secret' => true],
+                'assistant.voix.voix_id' => ['libelle' => 'Identifiant de la voix', 'secret' => false],
+            ],
+        ],
+        'google' => [
+            'libelle' => 'Google Agenda',
+            'description' => 'Un calendrier par pôle, synchronisé.',
+            'icone' => 'agenda',
+            'champs' => [
+                'agenda.google.client_id' => ['libelle' => 'Client ID', 'secret' => false],
+                'agenda.google.client_secret' => ['libelle' => 'Client secret', 'secret' => true],
+                'agenda.google.refresh_token' => ['libelle' => 'Refresh token', 'secret' => true],
+            ],
+        ],
+        'whatsapp' => [
+            'libelle' => 'WhatsApp (numéro API de Donalde)',
+            'description' => 'Numéro WhatsApp Cloud API de Donalde ; le propriétaire lui écrit depuis son WhatsApp habituel.',
+            'icone' => 'message',
+            'champs' => [
+                'integrations.whatsapp.jeton' => ['libelle' => 'Jeton d’accès', 'secret' => true],
+                'integrations.whatsapp.numero_id' => ['libelle' => 'Phone number ID', 'secret' => false],
+                'integrations.whatsapp.secret_app' => ['libelle' => 'Secret de l’application Meta', 'secret' => true],
+                'integrations.whatsapp.jeton_verification' => ['libelle' => 'Jeton de vérification du webhook', 'secret' => true],
+                'integrations.whatsapp.proprietaire' => ['libelle' => 'Numéro WhatsApp du propriétaire (international, ex. 2250700000000)', 'secret' => false],
+                'integrations.whatsapp.modele_rituel' => ['libelle' => 'Modèle approuvé pour les rituels (nom)', 'secret' => false],
+            ],
+        ],
+        'taskflow' => [
+            'libelle' => 'TaskFlow',
+            'description' => 'Tâches et dossiers du cabinet, lecture seule.',
+            'icone' => 'applications',
+            'champs' => [
+                'integrations.applications.taskflow.url' => ['libelle' => 'Adresse (https://…)', 'secret' => false],
+                'integrations.applications.taskflow.jeton' => ['libelle' => 'Jeton Sanctum', 'secret' => true],
+            ],
+        ],
+        'cellflow' => [
+            'libelle' => 'CellFlow',
+            'description' => 'Ventes et suivi commercial — à venir.',
+            'icone' => 'applications',
+            'champs' => [
+                'integrations.applications.cellflow.url' => ['libelle' => 'Adresse (https://…)', 'secret' => false],
+                'integrations.applications.cellflow.jeton' => ['libelle' => 'Jeton Sanctum', 'secret' => true],
+            ],
+        ],
+        'rhflow' => [
+            'libelle' => 'RHFlow',
+            'description' => 'Ressources humaines — à venir.',
+            'icone' => 'applications',
+            'champs' => [
+                'integrations.applications.rhflow.url' => ['libelle' => 'Adresse (https://…)', 'secret' => false],
+                'integrations.applications.rhflow.jeton' => ['libelle' => 'Jeton Sanctum', 'secret' => true],
+            ],
+        ],
+        'contaflow' => [
+            'libelle' => 'ContaFlow',
+            'description' => 'Comptabilité — à venir.',
+            'icone' => 'applications',
+            'champs' => [
+                'integrations.applications.contaflow.url' => ['libelle' => 'Adresse (https://…)', 'secret' => false],
+                'integrations.applications.contaflow.jeton' => ['libelle' => 'Jeton Sanctum', 'secret' => true],
+            ],
+        ],
+        'mail' => [
+            'libelle' => 'E-mail (SMTP)',
+            'description' => 'Envoi des briefings, rapports et liens de réinitialisation.',
+            'icone' => 'mail',
+            'champs' => [
+                'mail.mailers.smtp.host' => ['libelle' => 'Serveur SMTP', 'secret' => false],
+                'mail.mailers.smtp.port' => ['libelle' => 'Port', 'secret' => false],
+                'mail.mailers.smtp.username' => ['libelle' => 'Utilisateur', 'secret' => false],
+                'mail.mailers.smtp.password' => ['libelle' => 'Mot de passe', 'secret' => true],
+                'mail.from.address' => ['libelle' => 'Adresse d’expédition', 'secret' => false],
+            ],
+        ],
+    ],
+];

@@ -7,5 +7,6 @@
     "Finances": true,
     "PlanDeMatch": true,
     "Contacts": true,
-    "Integrations": true
+    "Integrations": true,
+    "Administration": true
 }

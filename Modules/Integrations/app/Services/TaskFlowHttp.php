@@ -9,7 +9,7 @@ class TaskFlowHttp implements TaskFlow
 {
     public function estConfigure(): bool
     {
-        return filled(config('integrations.taskflow.url')) && filled(config('integrations.taskflow.jeton'));
+        return filled(config('integrations.applications.taskflow.url')) && filled(config('integrations.applications.taskflow.jeton'));
     }
 
     public function tachesOuvertes(): array
@@ -18,10 +18,10 @@ class TaskFlowHttp implements TaskFlow
             return [];
         }
 
-        $donnees = Http::withToken((string) config('integrations.taskflow.jeton'))
+        $donnees = Http::withToken((string) config('integrations.applications.taskflow.jeton'))
             ->acceptJson()
             ->timeout(15)
-            ->get(rtrim((string) config('integrations.taskflow.url'), '/').'/api/tasks', ['status' => 'open'])
+            ->get(rtrim((string) config('integrations.applications.taskflow.url'), '/').'/api/tasks', ['status' => 'open'])
             ->throw()
             ->json('data', []);
 
