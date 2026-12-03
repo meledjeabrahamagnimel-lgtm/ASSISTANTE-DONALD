@@ -7,6 +7,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
+use Modules\Core\Console\CreerAcces;
 use Modules\Core\Console\CreerProprietaire;
 use Modules\Core\Console\VerifierJournal;
 use Modules\Core\Http\Middleware\ExigerConfirmationRecente;
@@ -27,6 +28,7 @@ class CoreServiceProvider extends ModuleServiceProvider
     /** @var string[] */
     protected array $commands = [
         CreerProprietaire::class,
+        CreerAcces::class,
         VerifierJournal::class,
     ];
 

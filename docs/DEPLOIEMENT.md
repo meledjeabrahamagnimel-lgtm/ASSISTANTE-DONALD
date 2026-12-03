@@ -33,8 +33,10 @@ Dans `.env` : `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…`, `S
 php artisan migrate --force && php artisan db:seed --force && php artisan optimize
 ```
 ```bash
-php artisan donalde:proprietaire <email-admin> --nom="Administrateur" --super-admin
+scripts/creer-acces.sh && rm scripts/acces.env
 ```
+
+`scripts/acces.env` (jamais versionné) contient les deux accès initiaux : super administrateur et administrateur (KEYMAN Constant). Il est supprimé du serveur juste après.
 
 Droits : propriétaire `www-data`, seuls `storage/` et `bootstrap/cache/` sont inscriptibles.
 

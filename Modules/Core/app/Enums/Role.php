@@ -4,7 +4,7 @@ namespace Modules\Core\Enums;
 
 /**
  * Rôles d'accès. Le super administrateur gère la plateforme (connexions,
- * utilisateurs, sécurité) ; le propriétaire est l'utilisateur de Donalde.
+ * utilisateurs, sécurité) ; le propriétaire (« administrateur », KEYMAN Constant) est l'utilisateur de Donalde.
  */
 enum Role: string
 {
@@ -16,7 +16,7 @@ enum Role: string
     {
         return match ($this) {
             self::SuperAdmin => 'Super administrateur',
-            self::Proprietaire => 'Propriétaire',
+            self::Proprietaire => 'Administrateur',
             self::Collaborateur => 'Collaborateur',
         };
     }
