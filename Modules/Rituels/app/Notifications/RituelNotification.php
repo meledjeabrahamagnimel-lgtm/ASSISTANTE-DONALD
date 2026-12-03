@@ -30,6 +30,23 @@ class RituelNotification extends Notification implements ShouldQueue
     }
 
     /**
+     * Version WhatsApp (texte libre dans les 24 h, sinon modèle approuvé titre + résumé).
+     *
+     * @return array{texte: string, titre: string, resume: string}
+     */
+    public function toWhatsApp(object $notifiable): array
+    {
+        $lien = $this->toArray($notifiable)['lien'];
+        $resume = (string) $this->rapport->introduction;
+
+        return [
+            'texte' => "*{$this->rapport->titre}*\n\n{$resume}\n\n{$lien}",
+            'titre' => $this->rapport->titre,
+            'resume' => $resume,
+        ];
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(object $notifiable): array

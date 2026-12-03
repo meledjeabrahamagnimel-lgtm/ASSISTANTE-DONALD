@@ -47,9 +47,14 @@ Désactiver un module dans `modules_statuses.json` retire proprement son menu, s
 | **Rituels** | Briefing 7h, relances toutes les 2h de 9h à 17h, rapport 18h30, préparation 21h ; envoi en notification et e-mail | — |
 | **Integrations** | Webhook WhatsApp (propriétaire uniquement, signature vérifiée, notes vocales transcrites), connecteur TaskFlow en lecture, écran « Connexions » | `consulter_taskflow` |
 
+| **Tiers** | Base clients, fournisseurs, prospects, partenaires (RCCM, NCC, contact, délai de paiement), historique des échanges, coordonnées bancaires chiffrées | `rechercher_tiers` |
+| **Administration** | Espace super admin (rôle + 2FA + confirmation) : connexions chiffrées réglables à chaud, utilisateurs par invitation, journal d'audit vérifiable, applications Flow (TaskFlow, CellFlow, RHFlow, ContaFlow) | — |
+
+Interface : barre latérale gauche par groupes (Pilotage, Organisation, Relations, Finances, Système), tiroir sur mobile. Sécurité : voir [SECURITE.md](SECURITE.md). WhatsApp : voir [WHATSAPP.md](WHATSAPP.md). Déploiement VPS : voir [DEPLOIEMENT.md](DEPLOIEMENT.md).
+
 Application installable (PWA) : manifeste, icônes, service worker, page hors ligne, barre d'onglets mobile avec micro central.
 
-Tests : 23 tests de fonctionnalité (accès, tâches, conflits d'agenda, trésorerie, routines, assistant avec moteur simulé, rituels, webhook WhatsApp).
+Tests : 51 tests de fonctionnalité (accès, sécurité et 2FA, administration, tiers, tâches, conflits d'agenda, trésorerie, routines, assistant avec moteur simulé, rituels, WhatsApp).
 
 ---
 
@@ -111,11 +116,11 @@ La PWA s'installe dès aujourd'hui depuis le navigateur. Pour publier sur les st
 ## 5. Limites assumées
 
 - **Facebook, TikTok, Instagram** : leurs API ne donnent pas accès aux messages privés d'un compte personnel. Donalde prépare publications et réponses ; vous publiez.
-- **WhatsApp personnel** : illisible par API ; la solution est la coexistence WhatsApp Business (cahier §12).
+- **WhatsApp personnel** : illisible par API. Donalde lui écrit depuis le numéro API (fenêtre de 24 h, sinon modèle approuvé) ; le numéro Business du cabinet pourra être raccordé par coexistence.
 - Donalde ne voit pas ce que vous faites en continu : elle relance à heures fixes et se met à jour avec vos réponses.
 
 ## 6. Sécurité et coûts
 
-- HTTPS, un seul compte, mots de passe de 10 caractères minimum, connexion limitée à 6 essais par minute, journal d'audit de chaque action.
+- Voir [SECURITE.md](SECURITE.md) : 2FA, confirmation renforcée, CSP, chiffrement des données bancaires, journal chaîné, plan paiements.
 - Clés dans `.env` uniquement. Données clients : vérifier la conformité ARTCI avant de traiter des messages clients.
 - Coûts de fonctionnement : API Claude à l'usage (fixer un plafond), ElevenLabs (abonnement), VPS, messages WhatsApp facturés par Meta.
