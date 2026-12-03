@@ -41,6 +41,18 @@ class AccesInitiauxTest extends TestCase
         unlink(base_path($fichier));
     }
 
+    public function test_un_fichier_ecrit_sous_windows_est_lu_correctement(): void
+    {
+        $fichier = $this->fichier("\u{FEFF}SUPERADMIN_EMAIL=super@exemple.test\r\nSUPERADMIN_MOT_DE_PASSE=Exemple#Diese#2030\r\nADMIN_EMAIL=admin@exemple.test\r\nADMIN_MOT_DE_PASSE=Exemple-Admin-2030\r\n");
+
+        $this->artisan('donalde:acces', ['fichier' => $fichier])->assertSuccessful();
+
+        $super = User::query()->where('email', 'super@exemple.test')->firstOrFail();
+        $this->assertTrue(Hash::check('Exemple#Diese#2030', $super->password));
+
+        unlink(base_path($fichier));
+    }
+
     public function test_un_fichier_incomplet_est_refuse(): void
     {
         $fichier = $this->fichier("SUPERADMIN_EMAIL=pas-un-email\nSUPERADMIN_MOT_DE_PASSE=court\n");
