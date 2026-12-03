@@ -1,0 +1,11 @@
+{
+    "name": "Tiers",
+    "alias": "tiers",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Tiers\\Providers\\TiersServiceProvider"
+    ],
+    "files": []
+}

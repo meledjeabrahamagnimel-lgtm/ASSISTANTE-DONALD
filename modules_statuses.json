@@ -8,5 +8,6 @@
     "PlanDeMatch": true,
     "Contacts": true,
     "Integrations": true,
-    "Administration": true
+    "Administration": true,
+    "Tiers": true
 }
