@@ -18,6 +18,14 @@
             <x-core::icone nom="recherche" class="absolute left-3 top-1/2 -translate-y-1/2 muted" />
             <input name="q" value="{{ $recherche }}" class="saisie !pl-10 w-full" placeholder="Raison sociale, contact, ville, secteur…" aria-label="Rechercher">
         </div>
+        @if($type === \Modules\Tiers\Enums\TypeTiers::Client || $mission)
+            <select name="mission" class="saisie max-w-[220px]" data-soumission-auto aria-label="Métier suivi">
+                <option value="">Tous les métiers</option>
+                @foreach(\Modules\Tiers\Enums\TypeMission::options() as $valeur => $libelle)
+                    <option value="{{ $valeur }}" @selected($mission?->value === $valeur)>Suivis en {{ mb_strtolower($libelle) }}</option>
+                @endforeach
+            </select>
+        @endif
         <select name="statut" class="saisie max-w-[160px]" data-soumission-auto aria-label="Statut">
             <option value="actifs" @selected($statut === 'actifs')>Actifs</option>
             <option value="inactifs" @selected($statut === 'inactifs')>Inactifs</option>
@@ -41,6 +49,11 @@
                     @if($t->contact_nom)<span class="flex items-center gap-2"><x-core::icone nom="utilisateurs" taille="14" /> {{ $t->contact_nom }}@if($t->contact_fonction) <span class="muted">· {{ $t->contact_fonction }}</span>@endif</span>@endif
                     @if($t->telephone)<span class="flex items-center gap-2"><x-core::icone nom="telephone" taille="14" /> {{ $t->telephone }}</span>@endif
                 </div>
+                @if($t->missions->isNotEmpty())
+                    <div class="flex flex-wrap gap-1">
+                        @foreach($t->missions->pluck('type')->unique() as $typeMission)<span class="badge b-contour text-[11px]">{{ $typeMission->libelle() }}</span>@endforeach
+                    </div>
+                @endif
                 <div class="flex items-center justify-between mt-auto pt-2 border-t border-trait text-xs">
                     <span class="badge {{ $t->type === \Modules\Tiers\Enums\TypeTiers::Client ? 'b-or' : 'b-contour' }}">{{ $t->type->libelle() }}</span>
                     <span class="muted">{{ $t->interactions_count }} échange(s)</span>

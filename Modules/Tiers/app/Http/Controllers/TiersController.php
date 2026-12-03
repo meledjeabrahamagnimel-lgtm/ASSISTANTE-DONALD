@@ -7,6 +7,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Modules\Core\Models\AuditLog;
+use Modules\Tiers\Enums\TypeMission;
 use Modules\Tiers\Enums\TypeTiers;
 use Modules\Tiers\Http\Requests\EnregistrerTiers;
 use Modules\Tiers\Models\Tiers;
@@ -48,10 +49,14 @@ class TiersController extends Controller
 
     public function show(Tiers $tiers): View
     {
-        $tiers->load(['interactions' => fn ($q) => $q->with('utilisateur:id,name')->limit(50)]);
+        $tiers->load([
+            'interactions' => fn ($q) => $q->with('utilisateur:id,name')->limit(50),
+            'missions' => fn ($q) => $q->with('responsable:id,name')->orderByRaw("statut = 'terminee'")->orderBy('prochaine_echeance'),
+        ]);
 
         return view('tiers::pages.show', [
             'tiers' => $tiers,
+            'responsables' => MissionsController::responsables(),
             'cumul' => (int) $tiers->interactions()->toBase()->whereIn('nature', ['facture', 'paiement'])->sum('montant'),
         ]);
     }
@@ -96,18 +101,21 @@ class TiersController extends Controller
     {
         $recherche = trim((string) $request->query('q'));
         $statut = $request->query('statut', 'actifs');
+        $mission = TypeMission::tryFrom((string) $request->query('mission'));
 
         $requete = Tiers::query()
             ->when($type, fn ($q) => $q->where('type', $type))
             ->when($statut === 'actifs', fn ($q) => $q->where('actif', true))
             ->when($statut === 'inactifs', fn ($q) => $q->where('actif', false))
+            ->when($mission, fn ($q) => $q->whereHas('missions', fn ($m) => $m->actives()->where('type', $mission)))
             ->recherche($recherche);
 
         return view('tiers::pages.index', [
             'type' => $type,
             'recherche' => $recherche,
             'statut' => $statut,
-            'tiers' => $requete->withCount('interactions')->orderBy('raison_sociale')->paginate(24)->withQueryString(),
+            'mission' => $mission,
+            'tiers' => $requete->withCount('interactions')->with(['missions' => fn ($q) => $q->actives()->select('id', 'tiers_id', 'type')])->orderBy('raison_sociale')->paginate(24)->withQueryString(),
             'compteurs' => Tiers::query()->toBase()->where('actif', true)->selectRaw('type, count(*) as total')->groupBy('type')->pluck('total', 'type'),
         ]);
     }

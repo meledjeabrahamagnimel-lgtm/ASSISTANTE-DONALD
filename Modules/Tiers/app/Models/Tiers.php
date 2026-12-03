@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Modules\Core\Support\Masque;
 use Modules\Tiers\Database\Factories\TiersFactory;
 use Modules\Tiers\Enums\TypeTiers;
@@ -37,8 +38,18 @@ class Tiers extends Model
         'devis' => 'Devis', 'facture' => 'Facture', 'paiement' => 'Paiement', 'autre' => 'Autre',
     ];
 
+    /**
+     * Régimes d'imposition (Côte d'Ivoire) : code => libellé.
+     *
+     * @var array<string, string>
+     */
+    public const REGIMES = [
+        'rni' => 'Réel normal (RNI)', 'rsi' => 'Réel simplifié (RSI)', 'rme' => 'Microentreprises (RME)',
+        'entreprenant' => 'Entreprenant', 'exonere' => 'Exonéré / non soumis',
+    ];
+
     protected $fillable = [
-        'type', 'raison_sociale', 'sigle', 'forme_juridique', 'rccm', 'ncc', 'secteur',
+        'type', 'raison_sociale', 'sigle', 'forme_juridique', 'rccm', 'ncc', 'regime_fiscal', 'mois_cloture', 'secteur',
         'contact_nom', 'contact_fonction', 'telephone', 'whatsapp', 'email', 'adresse', 'ville', 'pays',
         'site_web', 'delai_paiement', 'coordonnees_bancaires', 'actif', 'notes',
     ];
@@ -51,6 +62,7 @@ class Tiers extends Model
             'type' => TypeTiers::class,
             'actif' => 'boolean',
             'delai_paiement' => 'integer',
+            'mois_cloture' => 'integer',
             'coordonnees_bancaires' => 'encrypted',
         ];
     }
@@ -69,6 +81,14 @@ class Tiers extends Model
     }
 
     /**
+     * @return HasMany<Mission, $this>
+     */
+    public function missions(): HasMany
+    {
+        return $this->hasMany(Mission::class);
+    }
+
+    /**
      * @param  Builder<self>  $requete
      */
     public function scopeRecherche(Builder $requete, ?string $texte): void
@@ -83,6 +103,16 @@ class Tiers extends Model
             ->orWhere('contact_nom', 'like', $motif)
             ->orWhere('ville', 'like', $motif)
             ->orWhere('secteur', 'like', $motif));
+    }
+
+    public function regimeFiscal(): ?string
+    {
+        return self::REGIMES[$this->regime_fiscal] ?? null;
+    }
+
+    public function clotureExercice(): ?string
+    {
+        return $this->mois_cloture ? Carbon::create(2000, $this->mois_cloture, 1)->endOfMonth()->translatedFormat('j F') : null;
     }
 
     public function nomAffiche(): string
