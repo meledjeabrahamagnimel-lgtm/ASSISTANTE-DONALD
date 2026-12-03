@@ -12,6 +12,7 @@ use Modules\Core\Console\CreerProprietaire;
 use Modules\Core\Console\VerifierJournal;
 use Modules\Core\Http\Middleware\ExigerConfirmationRecente;
 use Modules\Core\Http\Middleware\ExigerDoubleAuth;
+use Modules\Core\Http\Middleware\ReserveAuxAdministrateurs;
 use Modules\Core\Support\Fcfa;
 use Modules\Core\Support\Navigation;
 use Modules\Core\Support\Outils;
@@ -77,6 +78,7 @@ class CoreServiceProvider extends ModuleServiceProvider
         $routeur = $this->app->make(Router::class);
         $routeur->aliasMiddleware('confirmation', ExigerConfirmationRecente::class);
         $routeur->aliasMiddleware('double-auth', ExigerDoubleAuth::class);
+        $routeur->aliasMiddleware('reserve-admin', ReserveAuxAdministrateurs::class);
 
         Gate::define('administrer', fn ($utilisateur): bool => $utilisateur->estSuperAdmin() && $utilisateur->actif);
 

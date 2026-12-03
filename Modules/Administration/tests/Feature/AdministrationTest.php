@@ -39,7 +39,13 @@ class AdministrationTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
-        $this->confirme()->get(route('admin.index'))->assertForbidden();
+        $this->confirme()->get(route('admin.index'))->assertNotFound();
+    }
+
+    public function test_l_administration_est_invisible_pour_un_visiteur(): void
+    {
+        $this->get(route('admin.index'))->assertNotFound();
+        $this->assertStringNotContainsString('/admin', route('admin.index'));
     }
 
     public function test_l_administration_exige_la_double_authentification_puis_une_confirmation(): void
