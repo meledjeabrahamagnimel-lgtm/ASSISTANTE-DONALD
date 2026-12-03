@@ -64,4 +64,22 @@ class TresorerieTest extends TestCase
         $this->assertDatabaseHas('mouvements', ['montant' => 25000, 'valide' => false]);
         $this->assertSame(0, app(Tresorerie::class)->soldeActuel(Compte::query()->where('code', 'caisse_cabinet')->sole()));
     }
+
+    public function test_la_page_budget_affiche_une_prevision_enregistree(): void
+    {
+        $this->post(route('finances.budget.store'), [
+            'perimetre' => 'cabinet', 'annee' => (int) now()->year, 'mois' => (int) now()->month,
+            'sens' => 'decaissement', 'poste' => 'Loyer', 'montant_prevu' => 300000,
+        ])->assertSessionHas('succes');
+        $this->post(route('finances.mouvements.store'), [
+            'compte_id' => Compte::query()->where('code', 'caisse_cabinet')->value('id'),
+            'date' => today()->toDateString(), 'sens' => 'decaissement', 'montant' => 320000,
+            'nature' => 'operation', 'poste' => 'Loyer',
+        ]);
+
+        $this->get(route('finances.budget.index'))->assertOk()->assertSee('Loyer');
+        $ligne = app(Tresorerie::class)->executionBudget('cabinet', (int) now()->year, (int) now()->month)->firstWhere('poste', 'Loyer');
+        $this->assertSame(300000, $ligne['prevu']);
+        $this->assertSame(320000, $ligne['realise']);
+    }
 }

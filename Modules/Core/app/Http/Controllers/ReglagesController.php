@@ -39,7 +39,7 @@ class ReglagesController extends Controller
 
         return view('core::pages.reglages', [
             'reglages' => $reglages,
-            'journal' => AuditLog::query()->latest()->limit(15)->get(),
+            'journal' => AuditLog::query()->with('utilisateur:id,name')->latest()->limit(15)->get(),
         ]);
     }
 

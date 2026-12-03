@@ -1,7 +1,7 @@
 @props(['nom', 'libelle', 'type' => 'text', 'valeur' => null, 'aide' => null, 'options' => null, 'requis' => false])
 @php($erreur = $errors->first($nom))
 <label class="champ">
-    <span class="etiquette">{{ $libelle }}@unless($requis) <span class="font-medium muted">(facultatif)</span>@endunless</span>
+    <span class="etiquette">{{ $libelle }}@if($requis) <span class="text-or-brun" aria-hidden="true">*</span>@endif</span>
     @if($options !== null)
         <select name="{{ $nom }}" {{ $attributes->merge(['class' => 'saisie'.($erreur ? ' erreur' : '')]) }} @required($requis)>
             @foreach($options as $cle => $texte)

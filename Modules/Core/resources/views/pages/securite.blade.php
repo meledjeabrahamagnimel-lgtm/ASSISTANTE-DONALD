@@ -64,7 +64,7 @@
                     <div><p class="micro">Appareils</p><h2 class="text-lg mt-1">Sessions ouvertes</h2></div>
                     <form method="POST" action="{{ route('core.securite.sessions') }}">@csrf @method('DELETE')<button class="btn btn-blanc btn-sm"><x-core::icone nom="sortir" /> Déconnecter les autres appareils</button></form>
                 </div>
-                @forelse($sessions as $session)
+                @forelse($sessions->take(8) as $session)
                     <div class="ligne text-sm">
                         <x-core::icone nom="serveur" />
                         <span class="flex-1 min-w-0 truncate">{{ $session['appareil'] }} <span class="muted">· {{ $session['ip'] }}</span></span>
@@ -74,6 +74,9 @@
                 @empty
                     <x-core::vide icone="serveur" texte="Aucune session listée." />
                 @endforelse
+                @if($sessions->count() > 8)
+                    <p class="aide px-5 py-3">Et {{ $sessions->count() - 8 }} session(s) plus ancienne(s) : « Déconnecter les autres appareils » les ferme toutes.</p>
+                @endif
             </section>
         </div>
 
@@ -81,7 +84,7 @@
             <div class="p-5 border-b border-trait"><p class="micro">Historique</p><h2 class="text-lg mt-1">Événements de sécurité</h2></div>
             @forelse($evenements as $evenement)
                 <div class="ligne text-sm">
-                    <span class="flex-1 min-w-0 truncate">{{ str($evenement->action)->after('securite.')->replace('_', ' ')->ucfirst() }}</span>
+                    <span class="flex-1 min-w-0 truncate">{{ $evenement->libelle() }}</span>
                     <span class="aide whitespace-nowrap">{{ $evenement->ip }} · {{ $evenement->created_at->diffForHumans() }}</span>
                 </div>
             @empty

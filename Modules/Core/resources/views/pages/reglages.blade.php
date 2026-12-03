@@ -12,9 +12,7 @@
             <div class="p-5 border-b border-trait"><p class="micro">Journal d'audit</p><h2 class="text-lg mt-1">Dernières actions</h2></div>
             @forelse($journal as $entree)
                 <div class="ligne text-sm">
-                    <span class="badge {{ $entree->acteur === 'donalde' ? 'b-or' : '' }}">{{ $entree->acteur }}</span>
-                    <span class="flex-1 min-w-0 truncate">{{ $entree->action }}</span>
-                    <span class="aide">{{ $entree->created_at->diffForHumans() }}</span>
+                    <span class="flex-1 min-w-0"><span class="block font-semibold">{{ $entree->libelle() }}</span><span class="aide block">{{ $entree->auteur() }} · {{ $entree->created_at->diffForHumans() }}</span></span>
                 </div>
             @empty
                 <x-core::vide icone="rapports" texte="Rien pour l'instant." />

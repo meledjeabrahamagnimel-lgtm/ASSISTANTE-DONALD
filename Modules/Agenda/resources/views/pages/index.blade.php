@@ -30,7 +30,7 @@
             @endforeach
         </div>
 
-        <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-4 items-start">
             @for($jour = $debut->copy(); $jour->lte($fin); $jour->addDay())
                 @php($liste = $evenements->get($jour->toDateString(), collect()))
                 <section class="carte {{ $jour->isToday() ? 'ring-2 ring-or' : '' }}">
