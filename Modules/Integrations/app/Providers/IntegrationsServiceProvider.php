@@ -32,7 +32,7 @@ class IntegrationsServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
-        $this->app->make(Navigation::class)->ajouter('connexions', 'Connexions', 'integrations.connexions', 'eclair', 90);
+        $this->app->make(Navigation::class)->ajouter('connexions', 'Connexions', 'integrations.connexions', 'eclair', 90, groupe: 'systeme');
         $this->app->make(Outils::class)->enregistrer(ConsulterTaskFlow::class);
     }
 }

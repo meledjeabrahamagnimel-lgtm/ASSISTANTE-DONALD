@@ -30,7 +30,7 @@ class TachesServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
-        $this->app->make(Navigation::class)->ajouter('taches', 'Tâches', 'taches.index', 'tache', 20, true);
+        $this->app->make(Navigation::class)->ajouter('taches', 'Tâches', 'taches.index', 'tache', 20, true, groupe: 'organisation');
 
         $this->app->make(Outils::class)->enregistrer(CreerTache::class, ListerTaches::class, MettreAJourTache::class);
 

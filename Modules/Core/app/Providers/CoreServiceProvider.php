@@ -44,13 +44,14 @@ class CoreServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         $navigation = $this->app->make(Navigation::class);
-        $navigation->ajouter('aujourdhui', "Aujourd'hui", 'core.aujourdhui', 'soleil', 10, true);
-        $navigation->ajouter('reglages', 'Réglages', 'core.reglages', 'reglages', 95);
+        $navigation->ajouter('aujourdhui', "Aujourd'hui", 'core.aujourdhui', 'soleil', 10, true, groupe: 'pilotage');
+        $navigation->ajouter('reglages', 'Réglages', 'core.reglages', 'reglages', 95, groupe: 'systeme');
 
         Blade::directive('fcfa', fn (string $expression): string => '<?php echo e('.Fcfa::class."::format($expression)); ?>");
 
         View::composer('core::components.layouts.app', function ($view) use ($navigation): void {
             $view->with('navigation', $navigation->elements())
+                ->with('navigationGroupes', $navigation->groupes())
                 ->with('navigationMobile', $navigation->mobiles());
         });
     }

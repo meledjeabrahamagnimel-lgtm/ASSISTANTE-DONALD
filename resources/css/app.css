@@ -128,6 +128,14 @@
     /* Navigation */
     .navbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid transparent; font: 700 13px var(--font-sans); color: #000000; text-decoration: none; transition: background .2s, border-color .2s; }
     .navbtn:hover { background: #FEF9E7; }
+
+    /* Barre latérale */
+    .barre-laterale { background: rgba(255,255,255,.94); border-right: 1px solid #E0E0E0; backdrop-filter: blur(14px); }
+    .lien-lateral { display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; border-radius: 12px; border: 1px solid transparent; font: 600 14px var(--font-sans); color: #262626; text-decoration: none; transition: background .18s, border-color .18s, color .18s; }
+    .lien-lateral:hover { background: #FEF9E7; color: #000000; }
+    .lien-lateral.actif { background: #000000; color: #FFFFFF; font-weight: 700; }
+    .lien-lateral.actif .ic { color: #FFD700; }
+    .avatar { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; flex: none; border-radius: 12px; background: #FFD700; color: #000000; font: 800 15px var(--font-display); }
     .navbtn.actif { border-color: #000000; background: #FFFFFF; }
 
     .onglets-mobiles a { display: flex; flex-direction: column; align-items: center; gap: 2px; font: 700 10px var(--font-sans); color: #525252; text-decoration: none; padding: 6px 0; }

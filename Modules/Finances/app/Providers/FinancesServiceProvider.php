@@ -33,7 +33,7 @@ class FinancesServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
-        $this->app->make(Navigation::class)->ajouter('finances', 'Finances', 'finances.index', 'finances', 50, true);
+        $this->app->make(Navigation::class)->ajouter('finances', 'Trésorerie', 'finances.index', 'finances', 50, true, groupe: 'finances');
         $this->app->make(Outils::class)->enregistrer(EnregistrerMouvement::class, SoldesTresorerie::class, AjouterPaiementRecurrent::class);
         $this->app->make(Panneaux::class)->ajouter('finances.echeances', 'finances::panneaux.echeances', fn (): array => [
             'paiements' => PaiementRecurrent::query()->where('actif', true)->where('prochaine_echeance', '<=', now()->addDays(10))->orderBy('prochaine_echeance')->limit(6)->get(),

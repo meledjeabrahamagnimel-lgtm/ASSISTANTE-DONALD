@@ -30,7 +30,7 @@ class RituelsServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
-        $this->app->make(Navigation::class)->ajouter('rapports', 'Rapports', 'rituels.index', 'rapports', 80);
+        $this->app->make(Navigation::class)->ajouter('rapports', 'Rapports & rappels', 'rituels.index', 'rapports', 18, groupe: 'pilotage');
     }
 
     /**
