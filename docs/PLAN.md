@@ -108,8 +108,8 @@ Utilisation réelle, réglage des heures et des consignes, relecture du journal 
 ### Phase 4 — V3, le cabinet (lots du cahier §24)
 Communications et alertes clients (§14), veille réglementaire (§15), personnel et paie via RH Flow / GP Flow (§17), contrôle qualité (§18), rapport mensuel client (§19), rentabilité et recouvrement (§20), assistance aux réunions avec transcription (§21), formation (§22).
 
-### Application mobile native (option)
-La PWA s'installe dès aujourd'hui depuis le navigateur. Pour publier sur les stores, l'emballer avec Capacitor (même code, notifications push natives).
+### Application mobile Android
+API v1 prête (module Mobile, voir [API-MOBILE.md](API-MOBILE.md)) : jetons d'appareil avec double authentification, journée, tâches, agenda, trésorerie, clients et missions, Donalde. L'APK est déposé par le super administrateur et téléchargeable par lien (`/application`) ; l'application vérifie les mises à jour via `/version`. Notifications push : clés Firebase dans Administration › Connexions. La PWA reste installable depuis le navigateur.
 
 ---
 
@@ -122,5 +122,5 @@ La PWA s'installe dès aujourd'hui depuis le navigateur. Pour publier sur les st
 ## 6. Sécurité et coûts
 
 - Voir [SECURITE.md](SECURITE.md) : 2FA, confirmation renforcée, CSP, chiffrement des données bancaires, journal chaîné, plan paiements.
-- Clés dans `.env` uniquement. Données clients : vérifier la conformité ARTCI avant de traiter des messages clients.
+- Clés : saisies dans la console (Connexions, Coffre de clés), chiffrées en base ; `.env` en repli. Données clients : vérifier la conformité ARTCI avant de traiter des messages clients.
 - Coûts de fonctionnement : API Claude à l'usage (fixer un plafond), ElevenLabs (abonnement), VPS, messages WhatsApp facturés par Meta.
