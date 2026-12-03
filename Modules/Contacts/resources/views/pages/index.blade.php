@@ -20,7 +20,7 @@
 
         <form class="flex flex-wrap gap-2 mb-6">
             <input name="q" value="{{ $recherche }}" class="saisie max-w-xs" placeholder="Rechercher…">
-            <select name="relation" class="saisie max-w-[200px]" onchange="this.form.submit()"><option value="">Toutes les relations</option>@foreach(\Modules\Contacts\Models\Contact::RELATIONS as $cle => $libelle)<option value="{{ $cle }}" @selected($relation === $cle)>{{ $libelle }}</option>@endforeach</select>
+            <select name="relation" class="saisie max-w-[200px]" data-soumission-auto><option value="">Toutes les relations</option>@foreach(\Modules\Contacts\Models\Contact::RELATIONS as $cle => $libelle)<option value="{{ $cle }}" @selected($relation === $cle)>{{ $libelle }}</option>@endforeach</select>
             <button class="btn btn-blanc">Filtrer</button>
         </form>
 

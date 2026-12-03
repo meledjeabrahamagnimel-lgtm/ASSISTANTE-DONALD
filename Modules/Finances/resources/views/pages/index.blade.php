@@ -64,6 +64,9 @@
                         <dt class="muted">Encaissements</dt><dd class="text-right chiffre text-ok">@fcfa($ligne['encaissements'])</dd>
                         <dt class="muted">Décaissements</dt><dd class="text-right chiffre">@fcfa(-$ligne['decaissements'])</dd>
                     </dl>
+                    <a href="{{ route('finances.comptes.coordonnees', $ligne['compte']) }}" class="mt-3 flex items-center gap-2 text-xs font-bold text-black no-underline" title="Coordonnées chiffrées — confirmation requise">
+                        <x-core::icone nom="cadenas" taille="14" /> {{ $ligne['compte']->numeroMasque() ?? 'Ajouter les coordonnées' }}
+                    </a>
                     @if($ligne['cloture'] < $seuil)<p class="aide erreur mt-2">Sous le seuil d'alerte : financement interne d'abord, externe ensuite.</p>@endif
                 </article>
             @endforeach
@@ -101,7 +104,7 @@
                             <td><b>{{ $m->tiers ?? '—' }}</b><br><span class="aide">{{ $m->poste }}</span></td>
                             <td><span class="badge {{ $m->nature->value === 'operation' ? '' : 'b-or' }}">{{ $m->nature->libelle() }}</span></td>
                             <td class="text-right chiffre {{ $m->sens->value === 'encaissement' ? 'text-ok' : '' }}">@fcfa($m->montantSigne(), true)</td>
-                            <td><form method="POST" action="{{ route('finances.mouvements.destroy', $m) }}" onsubmit="return confirm('Retirer ce mouvement ?')">@csrf @method('DELETE')<button class="btn btn-texte btn-sm btn-icone" aria-label="Retirer"><x-core::icone nom="poubelle" taille="15" /></button></form></td>
+                            <td><form method="POST" action="{{ route('finances.mouvements.destroy', $m) }}" data-confirmer="Retirer ce mouvement ?">@csrf @method('DELETE')<button class="btn btn-texte btn-sm btn-icone" aria-label="Retirer"><x-core::icone nom="poubelle" taille="15" /></button></form></td>
                         </tr>
                     @endforeach
                     </tbody>

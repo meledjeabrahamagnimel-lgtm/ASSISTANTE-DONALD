@@ -3,13 +3,18 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Core\Http\Controllers\AujourdhuiController;
 use Modules\Core\Http\Controllers\AuthController;
+use Modules\Core\Http\Controllers\ConfirmationController;
+use Modules\Core\Http\Controllers\DoubleAuthController;
 use Modules\Core\Http\Controllers\MotDePasseController;
 use Modules\Core\Http\Controllers\NotificationsController;
 use Modules\Core\Http\Controllers\ReglagesController;
+use Modules\Core\Http\Controllers\SecuriteController;
 
 Route::middleware('guest')->group(function () {
     Route::get('/connexion', [AuthController::class, 'formulaire'])->name('login');
-    Route::post('/connexion', [AuthController::class, 'connexion'])->middleware('throttle:6,1')->name('core.connexion');
+    Route::post('/connexion', [AuthController::class, 'connexion'])->middleware('throttle:10,1')->name('core.connexion');
+    Route::get('/connexion/verification', [DoubleAuthController::class, 'formulaire'])->name('core.double-auth');
+    Route::post('/connexion/verification', [DoubleAuthController::class, 'verifier'])->middleware('throttle:10,1')->name('core.double-auth.verifier');
     Route::get('/mot-de-passe-oublie', [MotDePasseController::class, 'demande'])->name('core.mot-de-passe.demande');
     Route::post('/mot-de-passe-oublie', [MotDePasseController::class, 'envoyerLien'])->middleware('throttle:3,10')->name('core.mot-de-passe.envoyer');
     Route::get('/reinitialiser/{token}', [MotDePasseController::class, 'formulaire'])->name('password.reset');
@@ -25,4 +30,19 @@ Route::middleware('auth')->group(function () {
     Route::put('/reglages', [ReglagesController::class, 'update'])->name('core.reglages.update');
     Route::get('/notifications', [NotificationsController::class, 'index'])->name('core.notifications');
     Route::post('/notifications/lues', [NotificationsController::class, 'toutLu'])->name('core.notifications.lues');
+
+    Route::get('/confirmation', [ConfirmationController::class, 'formulaire'])->name('core.confirmation');
+    Route::post('/confirmation', [ConfirmationController::class, 'confirmer'])->middleware('throttle:6,1')->name('core.confirmation.confirmer');
+
+    Route::prefix('securite')->name('core.securite')->group(function () {
+        Route::get('/', [SecuriteController::class, 'index']);
+        Route::post('/double-auth/confirmer', [SecuriteController::class, 'confirmer'])->middleware('throttle:10,1')->name('.confirmer');
+
+        Route::middleware('confirmation')->group(function () {
+            Route::post('/double-auth', [SecuriteController::class, 'preparer'])->name('.preparer');
+            Route::delete('/double-auth', [SecuriteController::class, 'desactiver'])->name('.desactiver');
+            Route::post('/double-auth/codes', [SecuriteController::class, 'regenererCodes'])->name('.codes');
+            Route::delete('/sessions', [SecuriteController::class, 'deconnecterAutres'])->name('.sessions');
+        });
+    });
 });

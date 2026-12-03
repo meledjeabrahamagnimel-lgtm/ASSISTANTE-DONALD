@@ -9,5 +9,5 @@
             <button class="btn btn-noir"><x-core::icone nom="check" /> Enregistrer</button>
         </div>
     </form>
-    <form id="supprimer" method="POST" action="{{ route('taches.destroy', $tache) }}" onsubmit="return confirm('Retirer cette tâche ?')">@csrf @method('DELETE')</form>
+    <form id="supprimer" method="POST" action="{{ route('taches.destroy', $tache) }}" data-confirmer="Retirer cette tâche ?">@csrf @method('DELETE')</form>
 </x-core::layouts.app>

@@ -2,7 +2,9 @@
 @php
     $utilisateur = auth()->user();
     $nonLues = $utilisateur?->unreadNotifications()->count() ?? 0;
-    $actif = fn (array $e): bool => request()->routeIs($e['route']) || request()->routeIs(str($e['route'])->beforeLast('.').'.*');
+    $actif = fn (array $e): bool => str_ends_with($e['route'], '.index')
+        ? request()->routeIs(str($e['route'])->beforeLast('.').'.*')
+        : request()->routeIs($e['route'], $e['route'].'.*');
 @endphp
 <x-core::layouts.base :titre="$titre">
 <div class="min-h-screen lg:pl-[272px] pb-24 md:pb-0" x-data="{ menu: false }">

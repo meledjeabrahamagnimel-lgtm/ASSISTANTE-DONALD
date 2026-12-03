@@ -15,6 +15,12 @@
     <link rel="apple-touch-icon" href="{{ asset('images/icone-192.png') }}">
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @auth
+    {{-- Préchargement au survol (Chromium) : navigation quasi instantanée. Les écrans à effet de bord en sont exclus. --}}
+    <script type="speculationrules" nonce="{{ Vite::cspNonce() }}">
+        {"prefetch": [{"where": {"and": [{"href_matches": "/*"}, {"not": {"href_matches": "/finances/comptes/*"}}, {"not": {"href_matches": "/admin/*"}}, {"not": {"href_matches": "/securite*"}}, {"not": {"selector_matches": "[data-sans-prechargement]"}}]}, "eagerness": "moderate"}]}
+    </script>
+    @endauth
 </head>
 <body class="grille min-h-screen antialiased">
     {{ $slot }}
