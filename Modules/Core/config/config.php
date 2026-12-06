@@ -12,6 +12,19 @@ return [
     ],
 
     /*
+    | Accès initiaux lus dans .env quand scripts/acces.env est absent.
+    | Les comptes manquants sont créés à chaque « php artisan migrate ».
+    */
+    'acces' => [
+        'SUPERADMIN_NOM' => env('SUPERADMIN_NOM'),
+        'SUPERADMIN_EMAIL' => env('SUPERADMIN_EMAIL'),
+        'SUPERADMIN_MOT_DE_PASSE' => env('SUPERADMIN_MOT_DE_PASSE'),
+        'ADMIN_NOM' => env('ADMIN_NOM'),
+        'ADMIN_EMAIL' => env('ADMIN_EMAIL', env('DONALDE_PROPRIETAIRE_EMAIL')),
+        'ADMIN_MOT_DE_PASSE' => env('ADMIN_MOT_DE_PASSE', env('DONALDE_PROPRIETAIRE_MOT_DE_PASSE')),
+    ],
+
+    /*
     | Chemins non standard : les robots qui sondent /admin, /api/v1, /wp-admin…
     | ne trouvent rien. À personnaliser par serveur dans .env.
     */

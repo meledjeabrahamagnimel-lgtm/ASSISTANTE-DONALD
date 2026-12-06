@@ -2,9 +2,12 @@
 
 namespace Modules\Core\Providers;
 
+use Illuminate\Console\Events\CommandFinished;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Modules\Core\Console\CreerAcces;
@@ -54,6 +57,7 @@ class CoreServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         $this->securiser();
+        $this->creerAccesApresMigration();
 
         $navigation = $this->app->make(Navigation::class);
         $navigation->ajouter('aujourdhui', "Aujourd'hui", 'core.aujourdhui', 'soleil', 10, true, groupe: 'pilotage');
@@ -66,6 +70,25 @@ class CoreServiceProvider extends ModuleServiceProvider
             $view->with('navigation', $navigation->elements())
                 ->with('navigationGroupes', $navigation->groupes())
                 ->with('navigationMobile', $navigation->mobiles());
+        });
+    }
+
+    /**
+     * Après chaque « php artisan migrate » réussi, crée les comptes super
+     * administrateur et administrateur manquants (scripts/acces.env ou .env).
+     */
+    private function creerAccesApresMigration(): void
+    {
+        Event::listen(CommandFinished::class, function (CommandFinished $evenement): void {
+            if ($evenement->command !== 'migrate' || $evenement->exitCode !== 0 || $this->app->runningUnitTests()) {
+                return;
+            }
+
+            if ($evenement->input->hasOption('pretend') && $evenement->input->getOption('pretend')) {
+                return;
+            }
+
+            Artisan::call('donalde:acces', ['--auto' => true], $evenement->output);
         });
     }
 

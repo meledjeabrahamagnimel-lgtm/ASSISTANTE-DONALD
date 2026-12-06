@@ -9,32 +9,41 @@ use Modules\Core\Models\AuditLog;
 
 /**
  * Crée les accès initiaux (super administrateur et administrateur) à partir
- * d'un fichier hors dépôt (scripts/acces.env). Un compte existant garde son
+ * d'un fichier hors dépôt (scripts/acces.env) ou, à défaut, des variables
+ * SUPERADMIN_* et ADMIN_* du .env. Lancée automatiquement après chaque
+ * « php artisan migrate » (option --auto). Un compte existant garde son
  * mot de passe, sauf avec --reinitialiser.
  */
 class CreerAcces extends Command
 {
     protected $signature = 'donalde:acces
         {fichier=scripts/acces.env : Fichier des accès (format CLE=valeur)}
-        {--reinitialiser : Remplace aussi le mot de passe des comptes existants}';
+        {--reinitialiser : Remplace aussi le mot de passe des comptes existants}
+        {--auto : Lancement après migration : ne fait rien si aucun accès n\'est renseigné}';
 
     protected $description = 'Crée les accès super administrateur et administrateur de Donalde';
 
     public function handle(): int
     {
         $chemin = base_path((string) $this->argument('fichier'));
+        $valeurs = is_file($chemin) ? $this->lire($chemin) : array_filter((array) config('core.acces'), 'filled');
 
-        if (! is_file($chemin)) {
-            $this->error("Fichier introuvable : {$this->argument('fichier')} (copier scripts/acces.env.example).");
+        if (blank($valeurs['SUPERADMIN_EMAIL'] ?? null) && blank($valeurs['ADMIN_EMAIL'] ?? null)) {
+            if ($this->option('auto')) {
+                return self::SUCCESS;
+            }
+
+            $this->error("Aucun accès trouvé : remplissez {$this->argument('fichier')} (modèle : scripts/acces.env.example) ou les variables SUPERADMIN_* et ADMIN_* du .env.");
 
             return self::FAILURE;
         }
 
-        $valeurs = $this->lire($chemin);
         $comptes = [
             ['SUPERADMIN', Role::SuperAdmin, 'Super administrateur'],
             ['ADMIN', Role::Proprietaire, 'KEYMAN Constant'],
         ];
+
+        $traites = 0;
 
         foreach ($comptes as [$prefixe, $role, $nomParDefaut]) {
             $email = $valeurs["{$prefixe}_EMAIL"] ?? '';
@@ -48,6 +57,12 @@ class CreerAcces extends Command
 
             $utilisateur = User::query()->firstOrNew(['email' => $email]);
             $nouveau = ! $utilisateur->exists;
+
+            if ($this->option('auto') && ! $nouveau) {
+                continue;
+            }
+
+            $traites++;
             $utilisateur->name = $valeurs["{$prefixe}_NOM"] ?? $utilisateur->name ?? $nomParDefaut;
 
             if ($nouveau || $this->option('reinitialiser')) {
@@ -60,7 +75,11 @@ class CreerAcces extends Command
             $this->info(sprintf('%s %s : %s', $nouveau ? 'Créé' : 'Mis à jour', $role->libelle(), $email));
         }
 
-        $this->warn('Supprimez scripts/acces.env du serveur, puis changez les mots de passe et activez la double authentification (menu Sécurité).');
+        if ($traites === 0) {
+            return self::SUCCESS;
+        }
+
+        $this->warn('Accès prêts. Supprimez ensuite scripts/acces.env (ou les mots de passe du .env), puis activez la double authentification (menu Sécurité).');
 
         return self::SUCCESS;
     }
