@@ -134,6 +134,18 @@ return [
                 'services.fcm.compte_service' => ['libelle' => 'Compte de service (JSON)', 'secret' => true],
             ],
         ],
+        'boite_mail' => [
+            'libelle' => 'Boîte mail du propriétaire (IMAP)',
+            'description' => 'Lecture seule : Donald relève les courriels toutes les 10 minutes et les résume, sans jamais envoyer, déplacer ni supprimer. Gmail ou Outlook : activer IMAP et saisir un « mot de passe d’application », pas le mot de passe habituel.',
+            'icone' => 'mail',
+            'champs' => [
+                'courriels.imap.serveur' => ['libelle' => 'Serveur IMAP (ex. imap.gmail.com, outlook.office365.com)', 'secret' => false],
+                'courriels.imap.port' => ['libelle' => 'Port (993, connexion chiffrée)', 'secret' => false],
+                'courriels.imap.identifiant' => ['libelle' => 'Adresse e-mail (identifiant)', 'secret' => false],
+                'courriels.imap.mot_de_passe' => ['libelle' => 'Mot de passe d’application', 'secret' => true],
+                'courriels.imap.dossier' => ['libelle' => 'Dossier à lire (INBOX par défaut)', 'secret' => false],
+            ],
+        ],
         'mail' => [
             'libelle' => 'E-mail (SMTP)',
             'description' => 'Envoi des briefings, rapports et liens de réinitialisation.',

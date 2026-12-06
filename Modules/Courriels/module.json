@@ -1,0 +1,11 @@
+{
+    "name": "Courriels",
+    "alias": "courriels",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Courriels\\Providers\\CourrielsServiceProvider"
+    ],
+    "files": []
+}

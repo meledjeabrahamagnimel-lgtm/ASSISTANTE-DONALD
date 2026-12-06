@@ -10,5 +10,6 @@
     "Integrations": true,
     "Administration": true,
     "Tiers": true,
-    "Mobile": true
+    "Mobile": true,
+    "Courriels": true
 }
