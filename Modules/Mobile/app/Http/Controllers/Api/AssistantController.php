@@ -6,15 +6,15 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Assistant\Models\Conversation;
-use Modules\Assistant\Services\Donalde;
+use Modules\Assistant\Services\Donald;
 
 /**
- * Parler à Donalde depuis le mobile (texte ; la voix est transcrite sur l'appareil).
- * Donalde propose : les actions sensibles restent à valider par l'utilisateur.
+ * Parler à Donald depuis le mobile (texte ; la voix est transcrite sur l'appareil).
+ * Donald propose : les actions sensibles restent à valider par l'utilisateur.
  */
 class AssistantController extends Controller
 {
-    public function message(Request $request, Donalde $donalde): JsonResponse
+    public function message(Request $request, Donald $donalde): JsonResponse
     {
         $donnees = $request->validate([
             'texte' => ['required', 'string', 'max:4000'],

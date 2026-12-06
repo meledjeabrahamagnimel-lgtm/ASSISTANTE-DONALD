@@ -12,7 +12,7 @@ use Illuminate\View\View;
 use Modules\Assistant\Contracts\MoteurDonalde;
 use Modules\Assistant\Contracts\SyntheseVocale;
 use Modules\Assistant\Models\Conversation;
-use Modules\Assistant\Services\Donalde;
+use Modules\Assistant\Services\Donald;
 use Throwable;
 
 class AssistantController extends Controller
@@ -32,7 +32,7 @@ class AssistantController extends Controller
         ]);
     }
 
-    public function envoyer(Request $request, Donalde $donalde): JsonResponse|RedirectResponse
+    public function envoyer(Request $request, Donald $donalde): JsonResponse|RedirectResponse
     {
         $donnees = $request->validate([
             'message' => ['required', 'string', 'max:4000'],
@@ -64,7 +64,7 @@ class AssistantController extends Controller
         try {
             return response($synthese->synthetiser($texte), 200, ['Content-Type' => 'audio/mpeg', 'Cache-Control' => 'private, max-age=86400']);
         } catch (Throwable $exception) {
-            Log::warning('Donalde : synthèse vocale indisponible', ['message' => $exception->getMessage()]);
+            Log::warning('Donald : synthèse vocale indisponible', ['message' => $exception->getMessage()]);
 
             return response()->noContent();
         }

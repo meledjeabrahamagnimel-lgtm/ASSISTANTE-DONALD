@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use Modules\Core\Enums\Role;
 
 /**
- * Crée (ou met à jour) le compte unique du propriétaire de Donalde.
+ * Crée (ou met à jour) le compte unique du propriétaire de Donald.
  */
 class CreerProprietaire extends Command
 {
@@ -19,7 +19,7 @@ class CreerProprietaire extends Command
         {--mot-de-passe= : Mot de passe (demandé si absent)}
         {--super-admin : Donne le rôle de super administrateur (gestion de la plateforme)}';
 
-    protected $description = 'Crée le compte du propriétaire de Donalde';
+    protected $description = 'Crée le compte du propriétaire de Donald';
 
     public function handle(): int
     {

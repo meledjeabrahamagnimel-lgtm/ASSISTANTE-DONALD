@@ -11,8 +11,8 @@ use Modules\Core\Models\Setting;
 /**
  * Client de l'API WhatsApp Cloud.
  *
- * Architecture : le numéro API est « le numéro de Donalde ». Le propriétaire
- * lui écrit depuis son WhatsApp habituel (compte normal, sans API). Donalde
+ * Architecture : le numéro API est « le numéro de Donald ». Le propriétaire
+ * lui écrit depuis son WhatsApp habituel (compte normal, sans API). Donald
  * répond librement pendant 24 h après le dernier message du propriétaire ;
  * au-delà, Meta impose un modèle de message approuvé (règle de la plateforme).
  */
@@ -98,7 +98,7 @@ class WhatsApp
     }
 
     /**
-     * Seul le propriétaire peut converser avec Donalde par WhatsApp.
+     * Seul le propriétaire peut converser avec Donald par WhatsApp.
      */
     public function estLeProprietaire(string $numero): bool
     {

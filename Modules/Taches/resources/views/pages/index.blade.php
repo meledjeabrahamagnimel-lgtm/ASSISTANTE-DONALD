@@ -31,7 +31,7 @@
             @forelse($taches as $tache)
                 @include('taches::partials.ligne')
             @empty
-                <x-core::vide icone="tache" texte="Aucune tâche ici. Dictez-en une à Donalde ou ajoutez-la." />
+                <x-core::vide icone="tache" texte="Aucune tâche ici. Dictez-en une à Donald ou ajoutez-la." />
             @endforelse
         </div>
         <div class="mt-4">{{ $taches->links() }}</div>

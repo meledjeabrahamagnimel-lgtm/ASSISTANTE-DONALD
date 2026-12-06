@@ -1,4 +1,4 @@
-/* Donalde — service worker : pages en réseau d'abord, ressources compilées en cache. */
+/* Donald — service worker : pages en réseau d'abord, ressources compilées en cache. */
 const VERSION = 'donalde-v1';
 const HORS_LIGNE = '/hors-ligne';
 

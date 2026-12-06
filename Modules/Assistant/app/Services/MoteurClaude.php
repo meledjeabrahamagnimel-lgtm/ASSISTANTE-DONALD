@@ -96,7 +96,7 @@ class MoteurClaude implements MoteurDonalde
         } catch (RateLimitException) {
             return new Reponse('Je suis momentanément saturée. Réessayez dans une minute.', $actions);
         } catch (APIStatusException|APIConnectionException $exception) {
-            Log::error('Donalde : erreur de l\'API Claude', ['message' => $exception->getMessage()]);
+            Log::error('Donald : erreur de l\'API Claude', ['message' => $exception->getMessage()]);
 
             return new Reponse('Je n\'arrive pas à joindre mon moteur pour le moment. Votre demande n\'est pas perdue : réessayez dans un instant.', $actions);
         }

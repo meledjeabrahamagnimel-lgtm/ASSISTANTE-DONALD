@@ -28,7 +28,7 @@ return [
             ],
         ],
         'voix' => [
-            'libelle' => 'Voix de Donalde (ElevenLabs)',
+            'libelle' => 'Voix de Donald (ElevenLabs)',
             'description' => 'Voix clonée, avec l’accord écrit de la personne enregistrée.',
             'icone' => 'son',
             'champs' => [
@@ -47,8 +47,8 @@ return [
             ],
         ],
         'whatsapp' => [
-            'libelle' => 'WhatsApp (numéro API de Donalde)',
-            'description' => 'Numéro WhatsApp Cloud API de Donalde ; le propriétaire lui écrit depuis son WhatsApp habituel.',
+            'libelle' => 'WhatsApp (numéro API de Donald)',
+            'description' => 'Numéro WhatsApp Cloud API de Donald ; le propriétaire lui écrit depuis son WhatsApp habituel.',
             'icone' => 'message',
             'champs' => [
                 'integrations.whatsapp.jeton' => ['libelle' => 'Jeton d’accès', 'secret' => true],

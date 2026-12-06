@@ -60,7 +60,7 @@ class AuditLog extends Model
         'evenement.modifie' => 'Rendez-vous modifié',
         'evenement.supprime' => 'Rendez-vous supprimé',
         'mouvement.cree' => 'Mouvement saisi',
-        'mouvement.propose' => 'Mouvement proposé par Donalde',
+        'mouvement.propose' => 'Mouvement proposé par Donald',
         'mouvement.valide' => 'Mouvement validé',
         'mouvement.supprime' => 'Mouvement supprimé',
         'transfert.interne' => 'Transfert entre comptes',
@@ -108,7 +108,7 @@ class AuditLog extends Model
     public function auteur(): string
     {
         return match ($this->acteur) {
-            'donalde' => 'Donalde',
+            'donalde' => 'Donald',
             'systeme' => 'Système',
             default => $this->utilisateur?->name ?? 'Utilisateur',
         };

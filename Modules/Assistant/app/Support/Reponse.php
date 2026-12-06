@@ -3,7 +3,7 @@
 namespace Modules\Assistant\Support;
 
 /**
- * Réponse de Donalde : le texte et la trace des actions effectuées.
+ * Réponse de Donald : le texte et la trace des actions effectuées.
  */
 final class Reponse
 {
