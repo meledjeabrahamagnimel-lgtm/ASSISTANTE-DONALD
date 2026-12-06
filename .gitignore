@@ -28,3 +28,6 @@ Thumbs.db
 
 # Accès initiaux (identifiants en clair)
 /scripts/acces.env
+
+# Espaces de travail temporaires des agents
+/.claude/worktrees/
