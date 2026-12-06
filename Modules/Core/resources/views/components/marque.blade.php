@@ -6,6 +6,6 @@
     @endunless
     <span class="inline-flex flex-col items-start leading-none">
         <span class="script {{ $grand ? 'text-5xl -mb-3' : 'text-3xl -mb-2' }} relative z-10">Donald</span>
-        <span class="wm {{ $grand ? 'text-sm' : 'text-[11px]' }} tracking-wide">Secrétaire général</span>
+        <span class="wm {{ $grand ? 'text-sm' : 'text-[11px]' }} tracking-wide">Assistante générale</span>
     </span>
 </span>

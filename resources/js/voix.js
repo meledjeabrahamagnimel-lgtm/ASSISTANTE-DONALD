@@ -1,6 +1,6 @@
 /**
- * Voix de Donald : reconnaissance (je parle, il transcrit) et synthèse
- * (il répond à voix haute). La synthèse passe d'abord par le serveur
+ * Voix de Donald : reconnaissance (je parle, elle transcrit) et synthèse
+ * (elle répond à voix haute). La synthèse passe d'abord par le serveur
  * (voix clonée, ElevenLabs) puis retombe sur la voix française du navigateur.
  */
 const Reconnaissance = window.SpeechRecognition || window.webkitSpeechRecognition;

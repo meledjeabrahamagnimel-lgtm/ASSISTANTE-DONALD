@@ -81,7 +81,7 @@
                 <button type="button" class="seg !min-h-[34px] text-xs" :class="mainsLibres && 'actif'" @click="basculerMainsLibres()">
                     <x-core::icone nom="telephone" taille="14" /> <span x-text="mainsLibres ? 'Mains libres activé' : 'Conversation mains libres'"></span>
                 </button>
-                <span class="aide">Il propose, vous validez.</span>
+                <span class="aide">Elle propose, vous validez.</span>
             </div>
         </section>
     </div>

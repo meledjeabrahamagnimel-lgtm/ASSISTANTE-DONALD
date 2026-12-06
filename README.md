@@ -1,8 +1,8 @@
-# Donald — Secrétaire général IA
+# Donald — Assistante générale IA
 
-Super-assistant de KEYMAN Constant (cabinet DC-KNOWING) : tâches, agenda, finances, plan de match, contacts, briefings quotidiens et discussion vocale, sur le web et sur mobile (PWA).
+Super-assistante de KEYMAN Constant (cabinet DC-KNOWING) : tâches, agenda, finances, plan de match, contacts, briefings quotidiens et discussion vocale, sur le web et sur mobile (PWA).
 
-**Il propose, vous validez** : Donald n'envoie rien à un tiers et n'engage aucune dépense sans vous.
+**Elle propose, vous validez** : Donald n'envoie rien à un tiers et n'engage aucune dépense sans vous.
 
 - Plan détaillé : [docs/PLAN.md](docs/PLAN.md)
 - Cahier des charges : [docs/cahier-des-charges.md](docs/cahier-des-charges.md)
