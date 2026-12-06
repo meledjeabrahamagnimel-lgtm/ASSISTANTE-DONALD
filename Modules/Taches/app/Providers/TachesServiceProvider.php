@@ -12,6 +12,7 @@ use Modules\Taches\Models\Tache;
 use Modules\Taches\Outils\CreerTache;
 use Modules\Taches\Outils\ListerTaches;
 use Modules\Taches\Outils\MettreAJourTache;
+use Modules\Taches\Outils\SupprimerTache;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
 class TachesServiceProvider extends ModuleServiceProvider
@@ -32,7 +33,7 @@ class TachesServiceProvider extends ModuleServiceProvider
 
         $this->app->make(Navigation::class)->ajouter('taches', 'Tâches', 'taches.index', 'tache', 20, true, groupe: 'organisation');
 
-        $this->app->make(Outils::class)->enregistrer(CreerTache::class, ListerTaches::class, MettreAJourTache::class);
+        $this->app->make(Outils::class)->enregistrer(CreerTache::class, ListerTaches::class, MettreAJourTache::class, SupprimerTache::class);
 
         $panneaux = $this->app->make(Panneaux::class);
         $panneaux->ajouter('taches.jour', 'taches::panneaux.jour', function (): array {
