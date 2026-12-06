@@ -10,7 +10,7 @@
         </div>
 
         <div class="relative my-auto pb-12">
-            <p class="micro text-or-brun">Secrétaire général IA de KEYMAN Constant</p>
+            <p class="micro text-or-brun">Secrétaire général IA</p>
             <h1 class="script text-[96px] xl:text-[120px] leading-none mt-4 -mb-2">Donald</h1>
             <p class="text-xl xl:text-2xl font-display font-bold mt-4 max-w-xl leading-snug">Votre assistant général, qui vous accompagne partout : il organise vos journées, suit vos dossiers et vous rappelle l’essentiel, au bon moment.</p>
             <ul class="mt-6 flex flex-wrap gap-2">
