@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Modules\Assistant\Contracts\MoteurDonalde;
 use Modules\Assistant\Models\Conversation;
 use Modules\Assistant\Services\ExecuteurOutils;
+use Modules\Assistant\Support\Phrases;
 use Modules\Assistant\Support\Reponse;
 use Tests\TestCase;
 
@@ -20,7 +21,7 @@ class DiscussionTest extends TestCase
 
         $this->postJson(route('assistant.envoyer'), ['message' => 'Bonjour'])
             ->assertOk()
-            ->assertJsonPath('reponse', fn (string $texte): bool => str_contains($texte, 'ANTHROPIC_API_KEY'));
+            ->assertJsonPath('reponse', Phrases::MOTEUR_NON_BRANCHE);
     }
 
     public function test_la_conversation_garde_l_historique_et_les_actions(): void

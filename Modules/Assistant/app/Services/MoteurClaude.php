@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use Modules\Assistant\Contracts\MoteurDonalde;
 use Modules\Assistant\Models\Conversation;
 use Modules\Assistant\Models\Message;
+use Modules\Assistant\Support\Phrases;
 use Modules\Assistant\Support\Reponse;
 
 /**
@@ -68,11 +69,11 @@ class MoteurClaude implements MoteurDonalde
                 $sortie += $reponse->usage->outputTokens ?? 0;
 
                 if ($reponse->stopReason === 'refusal') {
-                    return new Reponse('Je ne peux pas traiter cette demande telle quelle. Pouvez-vous la reformuler ?', $actions, $entree, $sortie);
+                    return new Reponse(Phrases::REFUS, $actions, $entree, $sortie);
                 }
 
                 if ($reponse->stopReason !== 'tool_use') {
-                    return new Reponse($this->texte($reponse->content) ?: 'C\'est noté.', $actions, $entree, $sortie);
+                    return new Reponse($this->texte($reponse->content) ?: Phrases::NOTE, $actions, $entree, $sortie);
                 }
 
                 $resultats = [];
@@ -94,14 +95,14 @@ class MoteurClaude implements MoteurDonalde
                 $messages[] = ['role' => 'user', 'content' => $resultats];
             }
         } catch (RateLimitException) {
-            return new Reponse('Je suis momentanément saturée. Réessayez dans une minute.', $actions);
+            return new Reponse(Phrases::SATUREE, $actions);
         } catch (APIStatusException|APIConnectionException $exception) {
             Log::error('Donald : erreur de l\'API Claude', ['message' => $exception->getMessage()]);
 
-            return new Reponse('Je n\'arrive pas à joindre mon moteur pour le moment. Votre demande n\'est pas perdue : réessayez dans un instant.', $actions);
+            return new Reponse(Phrases::MOTEUR_INJOIGNABLE, $actions);
         }
 
-        return new Reponse('J\'ai effectué plusieurs actions ; vérifiez le détail ci-dessous.', $actions, $entree, $sortie);
+        return new Reponse(Phrases::ACTIONS_MULTIPLES, $actions, $entree, $sortie);
     }
 
     /**

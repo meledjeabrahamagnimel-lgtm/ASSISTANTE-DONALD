@@ -58,6 +58,7 @@ class ClonerVoix extends Command
         $this->newLine();
         $this->info('Voix créée. Ajoutez cette ligne à votre fichier .env :');
         $this->line("ELEVENLABS_VOICE_ID={$identifiant}");
+        $this->comment('Puis lancez « php artisan donald:voix:preparer » : les messages fixes seront lus avec cette voix.');
         $this->comment('Un échantillon plus long (1 à 3 minutes, voix claire, sans musique) améliore nettement la ressemblance.');
 
         return self::SUCCESS;

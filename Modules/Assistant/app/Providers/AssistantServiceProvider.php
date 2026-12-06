@@ -3,6 +3,7 @@
 namespace Modules\Assistant\Providers;
 
 use Modules\Assistant\Console\ClonerVoix;
+use Modules\Assistant\Console\PreparerVoix;
 use Modules\Assistant\Contracts\MoteurDonalde;
 use Modules\Assistant\Contracts\SyntheseVocale;
 use Modules\Assistant\Contracts\Transcription;
@@ -25,6 +26,7 @@ class AssistantServiceProvider extends ModuleServiceProvider
     /** @var string[] */
     protected array $commands = [
         ClonerVoix::class,
+        PreparerVoix::class,
     ];
 
     /** @var string[] */
