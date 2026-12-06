@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Donald">
     <title>{{ isset($titre) ? $titre.' · ' : '' }}Donald</title>
-    <meta name="description" content="Donald, secrétaire général IA : un seul planning, un suivi dynamique, une plume.">
+    <meta name="description" content="Donald, assistante générale IA : un seul planning, un suivi dynamique, une plume.">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="icon" href="{{ asset('images/icone.svg') }}" type="image/svg+xml">
     <link rel="apple-touch-icon" href="{{ asset('images/icone-192.png') }}">

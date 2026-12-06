@@ -34,7 +34,7 @@ class ConnexionsController extends Controller
 
         $limites = [
             'Facebook, TikTok, Instagram' => 'Les API ne donnent pas accès aux messages privés d’un compte personnel. Donald prépare les publications et les réponses ; vous publiez.',
-            'WhatsApp vers des tiers' => 'Donald ne contacte jamais un tiers seul : il prépare un lien wa.me pré-rempli que vous envoyez.',
+            'WhatsApp vers des tiers' => 'Donald ne contacte jamais un tiers seule : elle prépare un lien wa.me pré-rempli que vous envoyez.',
         ];
 
         return view('integrations::pages.connexions', compact('connexions', 'limites'));

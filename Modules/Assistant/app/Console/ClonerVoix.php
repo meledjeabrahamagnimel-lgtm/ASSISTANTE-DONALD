@@ -44,7 +44,7 @@ class ClonerVoix extends Command
             ->attach('files', (string) file_get_contents($fichier), basename($fichier))
             ->post('https://api.elevenlabs.io/v1/voices/add', [
                 'name' => $this->option('nom'),
-                'description' => 'Voix de Donald, secrétaire général IA (français, Côte d\'Ivoire)',
+                'description' => 'Voix de Donald, assistante générale IA (français, Côte d\'Ivoire)',
                 'remove_background_noise' => 'true',
             ]);
 

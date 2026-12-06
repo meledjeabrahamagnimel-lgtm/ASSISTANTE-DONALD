@@ -70,7 +70,7 @@
     </main>
 
     <footer class="hidden md:block border-t border-trait py-6 text-center text-xs muted">
-        Donald · Secrétaire général IA du cabinet DC-KNOWING — il propose, vous validez.
+        Donald · Assistante générale IA du cabinet DC-KNOWING — elle propose, vous validez.
     </footer>
 
     {{-- Barre d'onglets mobile --}}
