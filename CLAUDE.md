@@ -125,12 +125,12 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 </laravel-boost-guidelines>
 
-# Projet Donalde
+# Projet Donald
 
 - Spécifications : `docs/cahier-des-charges.md` ; plan et feuille de route : `docs/PLAN.md`.
 - Application modulaire (`nwidart/laravel-modules`) dans `Modules/`. Core ne dépend d'aucun autre module : les modules s'inscrivent dans ses registres (`Modules\Core\Support\Navigation`, `Panneaux`, `Outils`, `Rubriques`) depuis leur `ServiceProvider::boot()`.
 - Un outil pour Claude implémente `Modules\Core\Contracts\OutilDonalde` et s'enregistre via `Outils::enregistrer()`.
-- Règle métier : Donalde propose, l'utilisateur valide. Aucun envoi à un tiers (liens pré-remplis seulement), mouvements financiers saisis par l'IA avec `valide = false`.
+- Règle métier : Donald propose, l'utilisateur valide. Aucun envoi à un tiers (liens pré-remplis seulement), mouvements financiers saisis par l'IA avec `valide = false`.
 - Code, libellés et noms de méthodes en français. Montants en FCFA entiers. Fuseau `Africa/Abidjan`.
 - Vues : composants anonymes `<x-core::...>` dans `Modules/Core/resources/views/components` ; mise en page `<x-core::layouts.app>`. Design system dans `resources/css/app.css` (or `#FFD700`, blanc, noir).
 - Tests de module dans `Modules/*/tests/Feature` (suite `Modules` de phpunit.xml).

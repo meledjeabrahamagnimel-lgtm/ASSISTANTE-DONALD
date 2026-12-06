@@ -11,7 +11,7 @@
 
     {{-- Barre latérale (ordinateur) --}}
     <aside class="barre-laterale hidden lg:flex fixed inset-y-0 left-0 z-40 w-[272px] flex-col" aria-label="Navigation principale">
-        <a href="{{ route('core.aujourdhui') }}" class="px-6 pt-5 pb-4 text-black no-underline" aria-label="Accueil Donalde">
+        <a href="{{ route('core.aujourdhui') }}" class="px-6 pt-5 pb-4 text-black no-underline" aria-label="Accueil Donald">
             <x-core::marque compacte />
         </a>
         <nav class="flex-1 overflow-y-auto px-3 pb-3 flex flex-col gap-3">
@@ -46,7 +46,7 @@
     {{-- Barre du haut --}}
     <header class="sticky top-0 z-30 verre border-b border-trait" style="padding-top: env(safe-area-inset-top)">
         <div class="max-w-[1200px] mx-auto px-4 md:px-6 min-h-[64px] flex items-center gap-3">
-            <a href="{{ route('core.aujourdhui') }}" class="text-black no-underline flex-none lg:hidden" aria-label="Accueil Donalde">
+            <a href="{{ route('core.aujourdhui') }}" class="text-black no-underline flex-none lg:hidden" aria-label="Accueil Donald">
                 <x-core::marque compacte />
             </a>
             @if($titre)
@@ -58,7 +58,7 @@
                     @if($nonLues)<span class="compteur absolute -top-0.5 -right-0.5">{{ $nonLues }}</span>@endif
                 </a>
                 @if(Route::has('assistant.index'))
-                    <a href="{{ route('assistant.index') }}" class="btn btn-or btn-sm hidden md:inline-flex whitespace-nowrap"><x-core::icone nom="micro" /> Parler à Donalde</a>
+                    <a href="{{ route('assistant.index') }}" class="btn btn-or btn-sm hidden md:inline-flex whitespace-nowrap"><x-core::icone nom="micro" /> Parler à Donald</a>
                 @endif
                 <button type="button" class="btn btn-texte btn-icone lg:hidden" @click="menu = true" aria-label="Ouvrir le menu"><x-core::icone nom="menu" /></button>
             </div>
@@ -70,7 +70,7 @@
     </main>
 
     <footer class="hidden md:block border-t border-trait py-6 text-center text-xs muted">
-        Donalde · Secrétaire générale IA du cabinet DC-KNOWING — elle propose, vous validez.
+        Donald · Secrétaire général IA du cabinet DC-KNOWING — il propose, vous validez.
     </footer>
 
     {{-- Barre d'onglets mobile --}}
@@ -79,9 +79,9 @@
             <a href="{{ route($element['route']) }}" class="{{ $actif($element) ? 'actif' : '' }}"><x-core::icone :nom="$element['icone']" taille="22" />{{ $element['libelle'] }}</a>
         @endforeach
         @if(Route::has('assistant.index'))
-            <a href="{{ route('assistant.index') }}" class="-mt-6" aria-label="Parler à Donalde">
+            <a href="{{ route('assistant.index') }}" class="-mt-6" aria-label="Parler à Donald">
                 <span class="micro-btn shadow-lg"><x-core::icone nom="micro" taille="26" /></span>
-                <span class="mt-1 text-black">Donalde</span>
+                <span class="mt-1 text-black">Donald</span>
             </a>
         @endif
         @foreach(array_slice($navigationMobile, 2, 1) as $element)

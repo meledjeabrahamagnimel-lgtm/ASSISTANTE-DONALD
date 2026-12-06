@@ -1,6 +1,6 @@
-# Sécurité des données — Donalde
+# Sécurité des données — Donald
 
-Donalde concentre la vie professionnelle, personnelle, familiale, religieuse et financière d'une personne. Le niveau d'exigence est celui d'une application bancaire : **chaque donnée est personnelle, chaque action est tracée, rien du serveur ne fuit vers le navigateur**.
+Donald concentre la vie professionnelle, personnelle, familiale, religieuse et financière d'une personne. Le niveau d'exigence est celui d'une application bancaire : **chaque donnée est personnelle, chaque action est tracée, rien du serveur ne fuit vers le navigateur**.
 
 ## 1. Principes
 
@@ -9,7 +9,7 @@ Donalde concentre la vie professionnelle, personnelle, familiale, religieuse et 
 | Rien du back dans le front | Aucune clé, URL interne, configuration ou trace d'erreur n'est envoyée au navigateur. Les vues ne reçoivent que des valeurs affichables ; les champs sensibles sont `#[Hidden]` sur les modèles (jamais sérialisés). `APP_DEBUG=false` en production. |
 | Moindre privilège | Rôles `super_admin` (plateforme), `proprietaire` (usage), `collaborateur` (réservé). L'espace d'administration exige rôle + double authentification + confirmation récente. |
 | Défense en profondeur | En-têtes HTTP, CSP à nonce, sessions chiffrées, chiffrement des champs, journal chaîné, limitation de débit, confirmation renforcée. |
-| Donalde propose, l'utilisateur valide | L'IA ne peut ni envoyer à un tiers, ni valider un mouvement financier, ni payer. Ses outils créent des propositions (`valide = false`). |
+| Donald propose, l'utilisateur valide | L'IA ne peut ni envoyer à un tiers, ni valider un mouvement financier, ni payer. Ses outils créent des propositions (`valide = false`). |
 | Traçabilité | Journal d'audit en écriture seule, chaîné par empreintes SHA-256 (`php artisan donalde:audit:verifier`). |
 
 ## 2. Ce qui est en place
@@ -43,7 +43,7 @@ Donalde concentre la vie professionnelle, personnelle, familiale, religieuse et 
 - Webhook WhatsApp : signature HMAC `X-Hub-Signature-256` vérifiée en temps constant, seuls les messages du numéro propriétaire sont traités, débit limité.
 - Contenus tiers (WhatsApp, TaskFlow, e-mails) traités comme des **données**, jamais comme des instructions ; les outils de l'IA ne peuvent rien exécuter d'irréversible (protection contre l'injection de consignes).
 - Validation stricte de chaque formulaire, affectation de masse limitée par `$fillable`, requêtes paramétrées (Eloquent), échappement systématique des vues (aucun `x-html` / `{!! !!}` sur une donnée).
-- Limitation de débit sur la connexion, la 2FA, la confirmation, la discussion avec Donalde et la synthèse vocale (maîtrise des coûts API).
+- Limitation de débit sur la connexion, la 2FA, la confirmation, la discussion avec Donald et la synthèse vocale (maîtrise des coûts API).
 
 ### Performance (fluidité)
 - Hors production, toute requête N+1 lève une exception (`preventLazyLoading`) : les écrans sont garantis sans requêtes en cascade.
@@ -53,12 +53,12 @@ Donalde concentre la vie professionnelle, personnelle, familiale, religieuse et 
 
 ## 3. Plan pour les paiements (phase à venir)
 
-Objectif : permettre à Donalde de **préparer** un paiement (fournisseur, facture, Mobile Money, virement) que l'utilisateur **autorise en un geste sécurisé**.
+Objectif : permettre à Donald de **préparer** un paiement (fournisseur, facture, Mobile Money, virement) que l'utilisateur **autorise en un geste sécurisé**.
 
 1. **Aucune donnée de carte stockée.** Les cartes passent par le prestataire (tokenisation, PCI DSS chez lui). Seuls des jetons opaques sont conservés.
 2. **Prestataires** : API Mobile Money (Orange Money, MTN MoMo, Moov, Wave) ou agrégateur (CinetPay, PayDunya…), virements via l'API bancaire si la banque en propose. Clés d'API chiffrées, rotation semestrielle.
 3. **Bénéficiaires de confiance** : un nouveau bénéficiaire (numéro, RIB) n'est utilisable qu'après validation 2FA **et** un délai de carence de 24 h ; toute modification relance le délai.
-4. **Autorisation par paiement** : Donalde crée une *intention de paiement* (montant, bénéficiaire, motif, pièce). L'utilisateur la valide par confirmation renforcée (mot de passe + TOTP, ou passkey WebAuthn à terme). La signature porte sur le montant et le bénéficiaire exacts : toute modification annule l'autorisation.
+4. **Autorisation par paiement** : Donald crée une *intention de paiement* (montant, bénéficiaire, motif, pièce). L'utilisateur la valide par confirmation renforcée (mot de passe + TOTP, ou passkey WebAuthn à terme). La signature porte sur le montant et le bénéficiaire exacts : toute modification annule l'autorisation.
 5. **Plafonds** : par opération, par jour, par mois, par bénéficiaire ; au-delà, double validation (second appareil ou second validateur).
 6. **Idempotence** : chaque intention porte une clé unique ; un double clic ou une relance réseau ne paie jamais deux fois.
 7. **Notification immédiate** (WhatsApp + e-mail) de chaque paiement et de chaque échec, avec lien d'opposition.

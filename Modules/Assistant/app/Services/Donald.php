@@ -8,10 +8,10 @@ use Modules\Assistant\Models\Conversation;
 use Modules\Assistant\Models\Message;
 
 /**
- * Point d'entrée unique pour parler à Donalde, quel que soit le canal
+ * Point d'entrée unique pour parler à Donald, quel que soit le canal
  * (application, WhatsApp, rituels).
  */
-class Donalde
+class Donald
 {
     public function __construct(private MoteurDonalde $moteur) {}
 

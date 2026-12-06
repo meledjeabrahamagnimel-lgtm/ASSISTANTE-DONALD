@@ -1,7 +1,7 @@
 import { ecouter, parler, arreterParole, reconnaissanceDisponible } from './voix';
 
 /**
- * Composant Alpine de l'écran « Discussion avec Donalde ».
+ * Composant Alpine de l'écran « Discussion avec Donald ».
  * Texte et voix, avec un mode conversation mains libres.
  */
 export default ({ urlEnvoyer, urlVoix, conversation = null, messages = [] }) => ({

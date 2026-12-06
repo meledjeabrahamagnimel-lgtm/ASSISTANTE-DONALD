@@ -6,7 +6,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Modules\Assistant\Contracts\Transcription;
 use Modules\Assistant\Models\Conversation;
-use Modules\Assistant\Services\Donalde;
+use Modules\Assistant\Services\Donald;
 use Modules\Integrations\Services\WhatsApp;
 
 /**
@@ -24,7 +24,7 @@ class TraiterMessageWhatsApp implements ShouldQueue
      */
     public function __construct(public array $message) {}
 
-    public function handle(Donalde $donalde, WhatsApp $whatsApp, Transcription $transcription): void
+    public function handle(Donald $donalde, WhatsApp $whatsApp, Transcription $transcription): void
     {
         $numero = $this->message['from'];
         $texte = match ($this->message['type']) {

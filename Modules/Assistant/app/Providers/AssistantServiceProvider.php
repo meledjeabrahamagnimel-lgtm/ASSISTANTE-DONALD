@@ -56,6 +56,6 @@ class AssistantServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
-        $this->app->make(Navigation::class)->ajouter('assistant', 'Parler à Donalde', 'assistant.index', 'donalde', 15, groupe: 'pilotage');
+        $this->app->make(Navigation::class)->ajouter('assistant', 'Parler à Donald', 'assistant.index', 'donalde', 15, groupe: 'pilotage');
     }
 }

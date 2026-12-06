@@ -1,4 +1,4 @@
-<x-core::layouts.app titre="Donalde">
+<x-core::layouts.app titre="Donald">
     <div class="grid lg:grid-cols-[260px_1fr] gap-6 items-start"
          x-data="donaldeDiscussion({ urlEnvoyer: @js(route('assistant.envoyer')), urlVoix: @js(route('assistant.voix')), conversation: @js($conversation?->id), messages: @js($messages) })">
 
@@ -19,7 +19,7 @@
             <header class="flex items-center gap-3 p-4 border-b border-trait">
                 <span class="avatar !w-11 !h-11 lingot"><x-core::icone nom="donalde" /></span>
                 <div class="flex-1 min-w-0">
-                    <p class="font-display font-extrabold leading-tight">Donalde</p>
+                    <p class="font-display font-extrabold leading-tight">Donald</p>
                     <p class="aide flex items-center gap-1.5">
                         <span class="feu {{ $moteurPret ? 'feu-vert' : 'feu-orange' }}"></span>
                         {{ $moteurPret ? 'Prête' : 'Moteur à brancher (clé API)' }} · {{ $voixClonee ? 'voix clonée' : 'voix du navigateur' }}
@@ -35,7 +35,7 @@
             <div class="flex-1 overflow-y-auto p-4 md:p-6 flex flex-col gap-3 grille" x-ref="fil">
                 <template x-if="messages.length === 0">
                     <div class="m-auto text-center max-w-md flex flex-col items-center gap-4 py-8">
-                        <span class="script text-6xl">Donalde</span>
+                        <span class="script text-6xl">Donald</span>
                         <p class="muted">Dites-moi ce que vous avez à faire, je le range au bon endroit. Je peux aussi rédiger vos courriers.</p>
                         <div class="flex flex-wrap justify-center gap-2">
                             @foreach(['Qu\'est-ce que j\'ai aujourd\'hui ?', 'RDV banque NSIA jeudi 10h', 'J\'ai payé 25 000 de carburant en caisse', 'Rédige une relance courtoise pour une facture impayée'] as $suggestion)
@@ -67,13 +67,13 @@
                     </div>
                 </template>
 
-                <div x-show="envoiEnCours" class="bulle bulle-donalde inline-flex items-center gap-2"><span class="onde text-or-brun"><i></i><i></i><i></i><i></i></span> Donalde réfléchit…</div>
+                <div x-show="envoiEnCours" class="bulle bulle-donalde inline-flex items-center gap-2"><span class="onde text-or-brun"><i></i><i></i><i></i><i></i></span> Donald réfléchit…</div>
                 <div x-show="ecoute" class="bulle bulle-moi opacity-70" x-text="transcription || 'Je vous écoute…'"></div>
             </div>
 
             <form class="p-3 border-t border-trait flex items-end gap-2 bg-white" @submit.prevent="envoyer()">
                 <button type="button" x-show="micro" class="micro-btn !w-12 !h-12 flex-none" :class="ecoute && 'ecoute'" @click="dicter()" aria-label="Dicter un message"><x-core::icone nom="micro" /></button>
-                <textarea x-model="saisie" rows="1" class="saisie !min-h-[48px] !py-3 resize-none flex-1" placeholder="Écrivez ou dictez à Donalde…"
+                <textarea x-model="saisie" rows="1" class="saisie !min-h-[48px] !py-3 resize-none flex-1" placeholder="Écrivez ou dictez à Donald…"
                           @keydown.enter.prevent="if (!$event.shiftKey) envoyer()" maxlength="4000"></textarea>
                 <button class="btn btn-or btn-icone !w-12 !h-12 flex-none" :disabled="envoiEnCours || !saisie.trim()" aria-label="Envoyer"><x-core::icone nom="envoyer" /></button>
             </form>
@@ -81,7 +81,7 @@
                 <button type="button" class="seg !min-h-[34px] text-xs" :class="mainsLibres && 'actif'" @click="basculerMainsLibres()">
                     <x-core::icone nom="telephone" taille="14" /> <span x-text="mainsLibres ? 'Mains libres activé' : 'Conversation mains libres'"></span>
                 </button>
-                <span class="aide">Elle propose, vous validez.</span>
+                <span class="aide">Il propose, vous validez.</span>
             </div>
         </section>
     </div>

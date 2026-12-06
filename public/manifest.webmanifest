@@ -1,7 +1,7 @@
 {
-  "name": "Donalde — Secrétaire générale",
-  "short_name": "Donalde",
-  "description": "Super-assistante de KEYMAN Constant : tâches, agenda, finances, plan de match et rituels quotidiens.",
+  "name": "Donald — Secrétaire général",
+  "short_name": "Donald",
+  "description": "Super-assistant de KEYMAN Constant : tâches, agenda, finances, plan de match et rituels quotidiens.",
   "lang": "fr",
   "start_url": "/",
   "scope": "/",
@@ -16,7 +16,7 @@
     { "src": "/images/icone.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
   "shortcuts": [
-    { "name": "Parler à Donalde", "url": "/donalde", "icons": [{ "src": "/images/icone-192.png", "sizes": "192x192" }] },
+    { "name": "Parler à Donald", "url": "/donalde", "icons": [{ "src": "/images/icone-192.png", "sizes": "192x192" }] },
     { "name": "Tâches du jour", "url": "/taches?vue=jour" },
     { "name": "Finances", "url": "/finances" }
   ]

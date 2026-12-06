@@ -4,8 +4,8 @@ return [
     'name' => 'Integrations',
 
     /*
-    | WhatsApp Cloud API (Meta). Donalde ne répond qu'au numéro du propriétaire :
-    | elle n'écrit jamais d'elle-même à un tiers (cahier §1, règle de prudence).
+    | WhatsApp Cloud API (Meta). Donald ne répond qu'au numéro du propriétaire :
+    | il n'écrit jamais de lui-même à un tiers (cahier §1, règle de prudence).
     */
     'whatsapp' => [
         'jeton' => env('WHATSAPP_TOKEN'),

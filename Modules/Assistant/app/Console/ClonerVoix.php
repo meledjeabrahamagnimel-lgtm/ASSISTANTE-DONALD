@@ -6,16 +6,16 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Http;
 
 /**
- * Crée la voix clonée de Donalde chez ElevenLabs (Instant Voice Cloning)
+ * Crée la voix clonée de Donald chez ElevenLabs (Instant Voice Cloning)
  * à partir de l'échantillon fourni, puis affiche l'identifiant à mettre dans .env.
  */
 class ClonerVoix extends Command
 {
     protected $signature = 'donalde:voix:cloner
         {--fichier= : Échantillon audio (par défaut resources/voix/donalde-reference.mp3 du module)}
-        {--nom=Donalde : Nom de la voix chez ElevenLabs}';
+        {--nom=Donald : Nom de la voix chez ElevenLabs}';
 
-    protected $description = 'Clone la voix de Donalde chez ElevenLabs à partir de l\'échantillon fourni';
+    protected $description = 'Clone la voix de Donald chez ElevenLabs à partir de l\'échantillon fourni';
 
     public function handle(): int
     {
@@ -41,7 +41,7 @@ class ClonerVoix extends Command
             ->attach('files', (string) file_get_contents($fichier), basename($fichier))
             ->post('https://api.elevenlabs.io/v1/voices/add', [
                 'name' => $this->option('nom'),
-                'description' => 'Voix de Donalde, secrétaire générale IA (français, Côte d\'Ivoire)',
+                'description' => 'Voix de Donald, secrétaire général IA (français, Côte d\'Ivoire)',
                 'remove_background_noise' => 'true',
             ]);
 
