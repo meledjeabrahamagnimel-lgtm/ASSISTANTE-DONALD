@@ -15,6 +15,9 @@ class ClonerVoix extends Command
         {--fichier= : Échantillon audio (par défaut resources/voix/donalde-reference.mp3 du module)}
         {--nom=Donald : Nom de la voix chez ElevenLabs}';
 
+    /** @var list<string> */
+    protected $aliases = ['donald:voix:cloner'];
+
     protected $description = 'Clone la voix de Donald chez ElevenLabs à partir de l\'échantillon fourni';
 
     public function handle(): int
