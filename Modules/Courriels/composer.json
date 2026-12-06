@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/courriels",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Courriels\\": "app/",
+            "Modules\\Courriels\\Database\\Factories\\": "database/factories/",
+            "Modules\\Courriels\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Courriels\\Tests\\": "tests/"
+        }
+    }
+}
