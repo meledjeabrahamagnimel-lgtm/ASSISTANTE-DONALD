@@ -51,6 +51,7 @@ class EcheancesMissions implements OutilDonalde
                 ? "Aucune échéance de mission dans les {$jours} prochains jours."
                 : $missions->count().' échéance(s), dont '.$missions->filter->enRetard()->count().' en retard.',
             'echeances' => $missions->map(fn (Mission $m): array => [
+                'id' => $m->id,
                 'client' => $m->tiers->nomAffiche(),
                 'metier' => $m->type->libelle(),
                 'mission' => $m->titre(),
