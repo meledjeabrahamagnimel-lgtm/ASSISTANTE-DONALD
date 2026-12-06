@@ -53,6 +53,46 @@ class AccesInitiauxTest extends TestCase
         unlink(base_path($fichier));
     }
 
+    public function test_sans_fichier_les_acces_du_env_sont_utilises(): void
+    {
+        config(['core.acces' => [
+            'SUPERADMIN_EMAIL' => 'super@exemple.test',
+            'SUPERADMIN_MOT_DE_PASSE' => 'Exemple-Super-2030!',
+            'ADMIN_EMAIL' => 'admin@exemple.test',
+            'ADMIN_MOT_DE_PASSE' => 'Exemple-Admin-2030',
+        ]]);
+
+        $this->artisan('donalde:acces', ['fichier' => 'storage/framework/testing/absent.env', '--auto' => true])->assertSuccessful();
+
+        $admin = User::query()->where('email', 'admin@exemple.test')->firstOrFail();
+        $this->assertSame(Role::Proprietaire, $admin->role);
+        $this->assertTrue(Hash::check('Exemple-Admin-2030', $admin->password));
+    }
+
+    public function test_apres_migration_sans_acces_renseignes_rien_n_est_cree(): void
+    {
+        config(['core.acces' => []]);
+
+        $this->artisan('donalde:acces', ['fichier' => 'storage/framework/testing/absent.env', '--auto' => true])->assertSuccessful();
+        $this->artisan('donalde:acces', ['fichier' => 'storage/framework/testing/absent.env'])->assertFailed();
+
+        $this->assertSame(0, User::query()->count());
+    }
+
+    public function test_apres_migration_un_compte_existant_n_est_pas_modifie(): void
+    {
+        $fichier = $this->fichier("SUPERADMIN_EMAIL=super@exemple.test\nSUPERADMIN_MOT_DE_PASSE=Exemple-Super-2030\nADMIN_EMAIL=admin@exemple.test\nADMIN_MOT_DE_PASSE=Exemple-Admin-2030\n");
+        $super = User::factory()->create(['email' => 'super@exemple.test', 'password' => 'Change-Par-Lui-2027', 'role' => Role::Proprietaire]);
+
+        $this->artisan('donalde:acces', ['fichier' => $fichier, '--auto' => true])->assertSuccessful();
+
+        $this->assertTrue(Hash::check('Change-Par-Lui-2027', $super->fresh()->password));
+        $this->assertSame(Role::Proprietaire, $super->fresh()->role);
+        $this->assertTrue(User::query()->where('email', 'admin@exemple.test')->exists());
+
+        unlink(base_path($fichier));
+    }
+
     public function test_un_fichier_incomplet_est_refuse(): void
     {
         $fichier = $this->fichier("SUPERADMIN_EMAIL=pas-un-email\nSUPERADMIN_MOT_DE_PASSE=court\n");
