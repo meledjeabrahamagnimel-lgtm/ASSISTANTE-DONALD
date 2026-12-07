@@ -68,18 +68,34 @@
                 </template>
 
                 <div x-show="envoiEnCours" class="bulle bulle-donalde inline-flex items-center gap-2"><span class="onde text-or-brun"><i></i><i></i><i></i><i></i></span> Donald réfléchit…</div>
-                <div x-show="ecoute" class="bulle bulle-moi opacity-70" x-text="transcription || 'Je vous écoute…'"></div>
+                <div x-show="ecoute && mainsLibres" class="bulle bulle-moi opacity-70" x-text="transcription || 'Je vous écoute…'"></div>
+            </div>
+
+            <div x-cloak x-show="ecoute || erreurMicro" class="px-4 py-2 border-t border-trait flex items-center gap-3 text-sm bg-or-pale" role="status">
+                <template x-if="ecoute">
+                    <span class="flex items-center gap-2 flex-1 min-w-0">
+                        <span class="feu" :class="etatMicro === 'ecoute' ? 'feu-vert' : 'feu-orange'"></span>
+                        <b x-text="mainsLibres ? 'Mains libres' : 'Micro ouvert'"></b>
+                        <span class="aide" x-text="duree"></span>
+                        <span class="aide truncate" x-show="etatMicro === 'pause'">· en pause pendant que Donald parle</span>
+                        <span class="aide truncate" x-show="etatMicro === 'ecoute' && !mainsLibres">· parlez : le texte s’écrit dans votre message, relisez puis envoyez</span>
+                        <span class="aide truncate" x-show="etatMicro === 'ecoute' && mainsLibres">· envoi automatique après une pause</span>
+                    </span>
+                </template>
+                <span x-show="erreurMicro" class="flex-1 text-alerte" x-text="erreurMicro"></span>
+                <button type="button" x-show="ecoute" class="btn btn-noir btn-sm" @click="arreterMicro()"><x-core::icone nom="fermer" taille="14" /> Arrêter</button>
             </div>
 
             <form class="p-3 border-t border-trait flex items-end gap-2 bg-white" @submit.prevent="envoyer()">
-                <button type="button" x-show="micro" class="micro-btn !w-12 !h-12 flex-none" :class="ecoute && 'ecoute'" @click="dicter()" aria-label="Dicter un message"><x-core::icone nom="micro" /></button>
+                <button type="button" x-show="micro" class="micro-btn !w-12 !h-12 flex-none" :class="ecoute && 'ecoute'" @click="dicter()" :aria-label="ecoute ? 'Fermer le micro' : 'Dicter un message'" aria-label="Dicter un message"><x-core::icone nom="micro" /></button>
                 <textarea x-model="saisie" rows="1" class="saisie !min-h-[48px] !py-3 resize-none flex-1" placeholder="Écrivez ou dictez à Donald…"
                           @keydown.enter.prevent="if (!$event.shiftKey) envoyer()" maxlength="4000"></textarea>
                 <button class="btn btn-or btn-icone !w-12 !h-12 flex-none" :disabled="envoiEnCours || !saisie.trim()" aria-label="Envoyer"><x-core::icone nom="envoyer" /></button>
             </form>
             <div class="px-3 pb-3 -mt-1 flex items-center justify-between gap-2 bg-white" x-show="micro">
-                <button type="button" class="seg !min-h-[34px] text-xs" :class="mainsLibres && 'actif'" @click="basculerMainsLibres()">
-                    <x-core::icone nom="telephone" taille="14" /> <span x-text="mainsLibres ? 'Mains libres activé' : 'Conversation mains libres'"></span>
+                <button type="button" class="seg !min-h-[34px] text-xs" :class="mainsLibres && 'actif'" @click="basculerMainsLibres()"
+                        title="Mode conversation : chaque phrase est envoyée automatiquement à Donald après une pause de 2 secondes, et elle répond à voix haute.">
+                    <x-core::icone nom="telephone" taille="14" /> <span x-text="mainsLibres ? 'Mains libres activé · envoi automatique' : 'Conversation mains libres (envoi automatique)'"></span>
                 </button>
                 <span class="aide">Elle propose, vous validez.</span>
             </div>

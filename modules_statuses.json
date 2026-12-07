@@ -11,5 +11,6 @@
     "Administration": true,
     "Tiers": true,
     "Mobile": true,
-    "Courriels": true
+    "Courriels": true,
+    "Reunions": true
 }
