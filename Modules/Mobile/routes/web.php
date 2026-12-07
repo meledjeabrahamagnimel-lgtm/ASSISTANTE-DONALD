@@ -13,7 +13,7 @@ Route::get('/application/android', [TelechargementController::class, 'fichier'])
 /*
 | Super administration (même protection que le reste de la console).
 */
-Route::middleware(['reserve-admin', 'double-auth', 'confirmation:30'])
+Route::middleware(['reserve-admin', 'confirmation:30'])
     ->prefix(config('core.chemins.administration', 'console-dck').'/application-mobile')->name('mobile.versions.')->group(function () {
         Route::get('/', [VersionsController::class, 'index'])->name('index');
         Route::post('/', [VersionsController::class, 'store'])->middleware('throttle:10,1')->name('store');
