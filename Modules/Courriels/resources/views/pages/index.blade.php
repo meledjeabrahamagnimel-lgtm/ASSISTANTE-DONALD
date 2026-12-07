@@ -1,4 +1,4 @@
-<x-core::layouts.app titre="Courriels">
+<x-core::layouts.app titre="Mail">
     <x-core::titre surtitre="Boîte mail" titre="Vos courriels" sous="Donald lit votre boîte mail toutes les 10 minutes, sans rien envoyer, déplacer ni supprimer, et résume chaque message. Synthèse par expéditeur sur demande.">
         @if($configuree)
             <x-slot:actions>

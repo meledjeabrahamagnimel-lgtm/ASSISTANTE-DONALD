@@ -12,10 +12,10 @@ use Modules\Administration\Http\Controllers\UtilisateursController;
 
 /*
 | Espace super administrateur, sous un chemin non standard (core.chemins) :
-| invisible (404) pour tout autre visiteur, puis double authentification et
-| confirmation renforcée de moins de 30 minutes.
+| invisible (404) pour tout autre visiteur, puis confirmation du mot de passe
+| (et du code de double authentification s’il est activé) de moins de 30 minutes.
 */
-Route::middleware(['reserve-admin', 'double-auth', 'confirmation:30'])
+Route::middleware(['reserve-admin', 'confirmation:30'])
     ->prefix(config('core.chemins.administration', 'console-dck'))->name('admin.')->group(function () {
         Route::get('/', TableauDeBordController::class)->name('index');
 

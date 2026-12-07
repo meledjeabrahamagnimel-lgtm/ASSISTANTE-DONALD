@@ -48,11 +48,13 @@ class AdministrationTest extends TestCase
         $this->assertStringNotContainsString('/admin', route('admin.index'));
     }
 
-    public function test_l_administration_exige_la_double_authentification_puis_une_confirmation(): void
+    public function test_l_administration_exige_une_confirmation_meme_sans_double_authentification(): void
     {
         $this->actingAs($this->superAdmin(doubleAuth: false));
-        $this->get(route('admin.index'))->assertRedirect(route('core.securite'));
+        $this->get(route('admin.index'))->assertRedirect(route('core.confirmation'));
+        $this->confirme()->get(route('admin.index'))->assertOk();
 
+        $this->flushSession();
         $this->actingAs($this->superAdmin());
         $this->get(route('admin.index'))->assertRedirect(route('core.confirmation'));
 
