@@ -2,7 +2,7 @@
 
 Super-assistante de KEYMAN Constant (cabinet DC-KNOWING) : tâches, agenda, finances, plan de match, contacts, briefings quotidiens et discussion vocale, sur le web et sur mobile (PWA).
 
-**Elle propose, vous validez** : Donald n'envoie rien à un tiers et n'engage aucune dépense sans vous.
+**Elle propose, vous validez** : Donald n'envoie rien à un tiers sans votre accord explicite (les e-mails qu'il rédige partent seulement une fois validés, et tout est consigné sur la page Envois) et n'engage aucune dépense sans vous.
 
 - Plan détaillé : [docs/PLAN.md](docs/PLAN.md)
 - Cahier des charges : [docs/cahier-des-charges.md](docs/cahier-des-charges.md)

@@ -159,7 +159,7 @@ return [
         ],
         'mail' => [
             'libelle' => 'E-mail (SMTP)',
-            'description' => 'Envoi des briefings, rapports et liens de réinitialisation.',
+            'description' => 'Envoi des briefings, rapports, liens de réinitialisation et e-mails validés par le propriétaire.',
             'icone' => 'mail',
             'champs' => [
                 'mail.mailers.smtp.host' => ['libelle' => 'Serveur SMTP', 'secret' => false],
@@ -167,6 +167,8 @@ return [
                 'mail.mailers.smtp.username' => ['libelle' => 'Utilisateur', 'secret' => false],
                 'mail.mailers.smtp.password' => ['libelle' => 'Mot de passe', 'secret' => true],
                 'mail.from.address' => ['libelle' => 'Adresse d’expédition', 'secret' => false],
+                'mail.from.name' => ['libelle' => 'Nom affiché comme expéditeur', 'secret' => false],
+                'messages.repondre_a' => ['libelle' => 'Adresse de réponse (celle du propriétaire)', 'secret' => false],
             ],
         ],
     ],

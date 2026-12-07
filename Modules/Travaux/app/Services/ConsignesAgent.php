@@ -15,7 +15,7 @@ use Modules\Assistant\Services\ExecuteurOutils;
 class ConsignesAgent
 {
     /** Préfixes ou noms d'outils jamais transmis à l'agent. */
-    private const EXCLUS = ['supprimer_', 'lancer_travail'];
+    private const EXCLUS = ['supprimer_', 'lancer_travail', 'envoyer_apres_validation'];
 
     public const DOSSIER_ENTREES = '/mnt/session/uploads/';
 
