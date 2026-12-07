@@ -27,6 +27,17 @@ return [
                 'assistant.claude.modele' => ['libelle' => 'Modèle', 'secret' => false],
             ],
         ],
+        'agent' => [
+            'libelle' => 'Donald en mode agent (travaux longs)',
+            'description' => 'Claude Managed Agents, avec la clé Claude ci-dessus : analyses de gros fichiers, rapports Word, Excel, PowerPoint, PDF, recherche web. Facturé à l’usage (jetons du modèle, 0,08 $ par heure de session active, 10 $ pour 1 000 recherches web). Saisir oui ou non pour les interrupteurs.',
+            'icone' => 'dossier',
+            'champs' => [
+                'travaux.agent.actif' => ['libelle' => 'Agent actif (oui / non)', 'secret' => false],
+                'travaux.agent.recherche_web' => ['libelle' => 'Recherche web (oui / non)', 'secret' => false],
+                'travaux.agent.duree_max_minutes' => ['libelle' => 'Durée maximale d’un travail (minutes)', 'secret' => false],
+                'travaux.agent.budget_usd' => ['libelle' => 'Plafond de dépense par travail (dollars, 0 = sans plafond)', 'secret' => false],
+            ],
+        ],
         'voix' => [
             'libelle' => 'Voix de Donald (ElevenLabs)',
             'description' => 'Voix clonée, avec l’accord écrit de la personne enregistrée.',

@@ -1,0 +1,11 @@
+{
+    "name": "Travaux",
+    "alias": "travaux",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Travaux\\Providers\\TravauxServiceProvider"
+    ],
+    "files": []
+}
