@@ -18,6 +18,7 @@ use Modules\Core\Http\Middleware\ExigerConfirmationRecente;
 use Modules\Core\Http\Middleware\ExigerDoubleAuth;
 use Modules\Core\Http\Middleware\ReserveAuxAdministrateurs;
 use Modules\Core\Models\Mesure;
+use Modules\Core\Support\ContexteOutils;
 use Modules\Core\Support\Fcfa;
 use Modules\Core\Support\Navigation;
 use Modules\Core\Support\Outils;
@@ -52,6 +53,7 @@ class CoreServiceProvider extends ModuleServiceProvider
         $this->app->singleton(Panneaux::class);
         $this->app->singleton(Outils::class);
         $this->app->singleton(Rubriques::class);
+        $this->app->singleton(ContexteOutils::class);
     }
 
     public function boot(): void
