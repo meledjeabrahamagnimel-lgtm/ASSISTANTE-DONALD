@@ -5,8 +5,11 @@ namespace Modules\Reunions\Providers;
 use Illuminate\Console\Scheduling\Schedule;
 use Modules\Core\Support\Navigation;
 use Modules\Core\Support\Outils;
+use Modules\Core\Support\Panneaux;
 use Modules\Reunions\Console\FinaliserReunions;
 use Modules\Reunions\Contracts\RedacteurRapport;
+use Modules\Reunions\Enums\StatutReunion;
+use Modules\Reunions\Models\Reunion;
 use Modules\Reunions\Outils\LireReunions;
 use Modules\Reunions\Services\RapportReunion;
 use Modules\Reunions\Services\RedacteurClaude;
@@ -50,6 +53,11 @@ class ReunionsServiceProvider extends ModuleServiceProvider
 
         $this->app->make(Navigation::class)->ajouter('reunions', 'Réunions', 'reunions.index', 'micro', 17, groupe: 'pilotage');
         $this->app->make(Outils::class)->enregistrer(LireReunions::class);
+
+        // Pastille « Réunion en cours » sur toutes les pages : l'enregistrement continue quand on change de page.
+        $this->app->make(Panneaux::class)->ajouter('reunions.enregistreur', 'reunions::panneaux.enregistreur', fn (): array => [
+            'reunionEnCours' => auth()->check() ? Reunion::query()->where('statut', StatutReunion::EnCours)->latest('debut_at')->first() : null,
+        ], colonne: 'global');
     }
 
     protected function configureSchedules(Schedule $schedule): void

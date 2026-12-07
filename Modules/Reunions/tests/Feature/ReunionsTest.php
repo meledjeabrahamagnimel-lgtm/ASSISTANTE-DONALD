@@ -6,7 +6,11 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Modules\Assistant\Contracts\MoteurDonalde;
 use Modules\Assistant\Contracts\Transcription;
+use Modules\Assistant\Models\Conversation;
+use Modules\Assistant\Support\Reponse;
+use Modules\Core\Models\AuditLog;
 use Modules\Core\Support\Outils;
 use Modules\Reunions\Contracts\RedacteurRapport;
 use Modules\Reunions\Enums\StatutReunion;
@@ -101,15 +105,24 @@ class ReunionsTest extends TestCase
     {
         $this->transcriptionServeur(false);
 
-        $this->get(route('reunions.index'))->assertOk()->assertSee('Commencer la réunion');
+        $this->get(route('reunions.index'))->assertOk()->assertSee('Démarrer l’enregistrement');
 
         $reponse = $this->post(route('reunions.store'), ['titre' => 'Point mensuel', 'pole' => 'cabinet', 'participants' => 'Constant, Awa']);
 
         $reunion = Reunion::query()->sole();
-        $reponse->assertRedirect(route('reunions.show', $reunion));
+        $reponse->assertRedirect(route('reunions.show', $reunion))->assertSessionHas('demarrer', true);
         $this->assertSame(StatutReunion::EnCours, $reunion->statut);
         $this->assertSame('navigateur', $reunion->mode_transcription);
-        $this->get(route('reunions.show', $reunion))->assertOk()->assertSee('reunionDirecte', false)->assertSee('Point mensuel');
+        $this->get(route('reunions.show', $reunion))->assertOk()
+            ->assertSee('reunionDirecte', false)
+            ->assertSee('Point mensuel')
+            ->assertSee('Terminer la réunion')
+            ->assertSee('urlSegments', false);
+
+        // Pastille « Réunion en cours » sur les autres pages : l'enregistreur y retrouve la réunion.
+        $this->get(route('reunions.index'))->assertOk()
+            ->assertSee('Réunion en cours')
+            ->assertSee('urlTerminer', false);
 
         $this->post(route('reunions.store'), ['titre' => 'Autre', 'pole' => 'cabinet'])
             ->assertRedirect(route('reunions.show', $reunion))
@@ -276,5 +289,55 @@ class ReunionsTest extends TestCase
 
         $this->assertSame(0, Reunion::query()->count());
         $this->assertSame(0, SegmentReunion::query()->count());
+    }
+
+    public function test_on_demande_a_donald_de_travailler_sur_une_reunion(): void
+    {
+        $reunion = Reunion::factory()->terminee()->create(['titre' => 'Point clients']);
+        $moteur = new class implements MoteurDonalde
+        {
+            public ?string $message = null;
+
+            public function estConfigure(): bool
+            {
+                return true;
+            }
+
+            public function repondre(Conversation $conversation, string $message, ?string $consigne = null): Reponse
+            {
+                $this->message = $message;
+
+                return new Reponse('Voici le compte rendu.');
+            }
+        };
+        $this->app->instance(MoteurDonalde::class, $moteur);
+
+        $reponse = $this->post(route('reunions.demander', $reunion), ['demande' => 'Fais un compte rendu pour les participants']);
+
+        $conversation = Conversation::query()->sole();
+        $reponse->assertRedirect(route('assistant.index', ['conversation' => $conversation->id]));
+        $this->assertStringContainsString('Point clients', $moteur->message);
+        $this->assertStringContainsString('lire_reunions (identifiant '.$reunion->id.')', $moteur->message);
+        $this->assertStringContainsString('Fais un compte rendu pour les participants', $moteur->message);
+        $this->assertStringStartsWith('Réunion « Point clients »', $conversation->titre);
+        $this->assertSame(2, $conversation->messages()->count());
+        $this->assertTrue(AuditLog::query()->where('action', 'reunion.demande_donald')->exists());
+
+        $this->post(route('reunions.demander', $reunion), ['demande' => ''])->assertSessionHasErrors('demande');
+        $this->get(route('reunions.show', $reunion))->assertSee('Demander à Donald de travailler sur cette réunion');
+    }
+
+    public function test_donald_lit_une_reunion_precise_avec_sa_transcription(): void
+    {
+        $reunion = Reunion::factory()->terminee()->create(['titre' => 'Ancienne réunion', 'debut_at' => now()->subMonths(3)]);
+        $reunion->segments()->create(['source' => 'navigateur', 'sequence' => 1, 'debut_seconde' => 5, 'texte' => 'On valide le budget.']);
+
+        $outil = $this->app->make(Outils::class)->get('lire_reunions');
+        $resultat = $outil->executer(['id' => $reunion->id]);
+
+        $this->assertTrue($resultat['ok']);
+        $this->assertSame('Ancienne réunion', $resultat['reunions'][0]['titre']);
+        $this->assertStringContainsString('On valide le budget.', $resultat['reunions'][0]['transcription']);
+        $this->assertFalse($outil->executer(['id' => 999999])['ok']);
     }
 }

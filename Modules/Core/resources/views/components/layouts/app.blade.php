@@ -1,4 +1,4 @@
-@props(['titre' => null])
+@props(['titre' => null, 'pleinEcran' => false])
 @php
     $utilisateur = auth()->user();
     $console = $utilisateur?->role === \Modules\Core\Enums\Role::SuperAdmin;
@@ -16,7 +16,7 @@
         <a href="{{ $accueil }}" class="px-6 pt-5 pb-4 text-black no-underline" aria-label="Accueil Donald">
             <x-core::marque compacte />
         </a>
-        <nav class="flex-1 overflow-y-auto px-3 pb-3 flex flex-col gap-3">
+        <nav class="flex-1 overflow-y-auto px-3 pb-3 flex flex-col gap-3" data-zone="laterale">
             @foreach($navigationGroupes as $groupe)
                 <div>
                     <p class="micro text-gris px-3 mb-1">{{ $groupe['libelle'] }}</p>
@@ -38,7 +38,7 @@
                 <p class="text-sm font-bold truncate m-0">{{ $utilisateur?->name }}</p>
                 <p class="text-xs muted truncate m-0">{{ $utilisateur?->libelleRole() }}</p>
             </div>
-            <form method="POST" action="{{ route('core.deconnexion') }}">
+            <form method="POST" action="{{ route('core.deconnexion') }}" data-navigation="complete">
                 @csrf
                 <button class="btn btn-texte btn-icone btn-sm" aria-label="Se déconnecter" title="Se déconnecter"><x-core::icone nom="sortir" /></button>
             </form>
@@ -51,10 +51,8 @@
             <a href="{{ $accueil }}" class="text-black no-underline flex-none lg:hidden" aria-label="Accueil Donald">
                 <x-core::marque compacte />
             </a>
-            @if($titre)
-                <p class="hidden lg:block font-display font-extrabold text-lg m-0 truncate">{{ $titre }}</p>
-            @endif
-            <div class="flex items-center gap-1 ml-auto">
+            <p class="hidden lg:block font-display font-extrabold text-lg m-0 truncate" data-zone="titre">{{ $titre }}</p>
+            <div class="flex items-center gap-1 ml-auto" data-zone="actions-haut">
                 @if($console)
                     <span class="badge b-noir hidden sm:inline-flex"><x-core::icone nom="serveur" taille="14" class="text-or" /> Console de la plateforme</span>
                 @else
@@ -71,7 +69,7 @@
         </div>
     </header>
 
-    <main class="w-full max-w-[1200px] mx-auto px-4 md:px-6 py-6 md:py-10">
+    <main id="contenu" data-zone="main" tabindex="-1" class="{{ $pleinEcran ? 'plein-ecran w-full outline-none' : 'w-full max-w-[1200px] mx-auto px-4 md:px-6 py-6 md:py-10 outline-none' }}">
         {{ $slot }}
     </main>
 
@@ -84,7 +82,7 @@
     </footer>
 
     {{-- Barre d'onglets mobile --}}
-    <nav class="onglets-mobiles md:hidden fixed bottom-0 inset-x-0 z-40 verre border-t border-trait grid grid-cols-5 items-end px-2" style="padding-bottom: max(8px, env(safe-area-inset-bottom))" aria-label="Navigation mobile">
+    <nav data-zone="onglets" class="onglets-mobiles md:hidden fixed bottom-0 inset-x-0 z-40 verre border-t border-trait grid grid-cols-5 items-end px-2" style="padding-bottom: max(8px, env(safe-area-inset-bottom))" aria-label="Navigation mobile">
         @foreach(array_slice($navigationMobile, 0, 2) as $element)
             <a href="{{ route($element['route']) }}" class="{{ $actif($element) ? 'actif' : '' }}"><x-core::icone :nom="$element['icone']" taille="22" />{{ $element['libelle'] }}</a>
         @endforeach
@@ -107,7 +105,7 @@
                 <x-core::marque compacte />
                 <button type="button" class="btn btn-texte btn-icone" @click="menu = false" aria-label="Fermer"><x-core::icone nom="fermer" /></button>
             </div>
-            <nav class="flex flex-col gap-4">
+            <nav class="flex flex-col gap-4" data-zone="menu-mobile">
                 @foreach($navigationGroupes as $groupe)
                     <div>
                         <p class="micro text-gris px-3 mb-1">{{ $groupe['libelle'] }}</p>
@@ -117,11 +115,18 @@
                     </div>
                 @endforeach
             </nav>
-            <form method="POST" action="{{ route('core.deconnexion') }}" class="mt-auto pt-6">
+            <form method="POST" action="{{ route('core.deconnexion') }}" class="mt-auto pt-6" data-navigation="complete">
                 @csrf
                 <button class="btn btn-blanc w-full"><x-core::icone nom="sortir" /> Se déconnecter</button>
             </form>
         </div>
     </div>
+
+    {{-- Éléments globaux des modules (ex. pastille « Réunion en cours ») : ils restent en place quand on change de page. --}}
+    @unless($console)
+        @foreach(app(\Modules\Core\Support\Panneaux::class)->rendre('global') as $panneau)
+            @include($panneau['vue'], $panneau['donnees'])
+        @endforeach
+    @endunless
 </div>
 </x-core::layouts.base>

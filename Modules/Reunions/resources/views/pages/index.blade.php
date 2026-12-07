@@ -29,7 +29,7 @@
                     @endif
                     @unless($moteur) Le compte rendu sera rédigé dès que le moteur sera branché. @endunless
                 </p>
-                <button class="btn btn-noir"><x-core::icone nom="micro" /> Commencer la réunion</button>
+                <button class="btn btn-or btn-lg"><x-core::icone nom="micro" /> Démarrer l’enregistrement</button>
             </div>
         </form>
     @endif

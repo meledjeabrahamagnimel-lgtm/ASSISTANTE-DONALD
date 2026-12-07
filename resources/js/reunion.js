@@ -1,4 +1,4 @@
-import { EcouteContinue, garderEcranAllume, reconnaissanceDisponible } from './voix';
+import { EcouteContinue, garderEcranAllume, messageErreurMicro, reconnaissanceDisponible } from './voix';
 
 /** Envoi des phrases au serveur toutes les 20 secondes. */
 const INTERVALLE_ENVOI = 20000;
@@ -16,15 +16,22 @@ function choisirFormatAudio() {
     return ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].find((type) => MediaRecorder.isTypeSupported(type)) ?? '';
 }
 
+export function horodatage(s) {
+    return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+
 /**
- * Réunion en direct : Donald écoute pendant des heures, envoie la
- * transcription au serveur par petits lots (rien n'est perdu si la page se
- * recharge) et, si la transcription serveur est branchée, enregistre l'audio
- * par morceaux d'une minute.
+ * Enregistreur de réunion, unique pour toute l'application (magasin Alpine
+ * « reunion »). Il vit en dehors du contenu de la page : grâce à la navigation
+ * sans rechargement, l'écoute continue quand on change de page, et une
+ * pastille « Réunion en cours » reste visible partout.
+ *
+ * Il envoie la transcription au serveur par petits lots (rien n'est perdu si
+ * la page se recharge) et, si la transcription serveur est branchée,
+ * enregistre l'audio par morceaux d'une minute.
  */
-export function reunionDirecte({ id, urlSegments, urlAudio = null, debut, derniereSequence = 0, derniers = [] }) {
-    const cle = `donald-reunion-${id}`;
-    const debutMs = new Date(debut).getTime();
+export function enregistreurReunion() {
+    // Hors de l'état réactif d'Alpine : objets techniques du micro.
     let ecouteur = null;
     let libererEcran = null;
     let minuteurEnvoi = null;
@@ -36,75 +43,113 @@ export function reunionDirecte({ id, urlSegments, urlAudio = null, debut, dernie
     let morceaux = [];
     let envoiEnCours = false;
     let audioEnCours = false;
-    let sequence = derniereSequence;
+    let sequence = 0;
+    let debutMs = 0;
 
+    const cle = () => `donald-reunion-${magasin.reunion?.id}`;
     const secondes = () => Math.max(0, Math.floor((Date.now() - debutMs) / 1000));
     const memoriser = () => {
         try {
-            localStorage.setItem(cle, JSON.stringify(attente));
+            localStorage.setItem(cle(), JSON.stringify(attente));
         } catch {
             // Stockage indisponible (navigation privée) : l'envoi régulier suffit.
         }
     };
 
-    return {
-        phrases: derniers,
+    const magasin = {
+        /** @type {null|{id: number, titre: string, urlPage: string, urlSegments: string, urlAudio: ?string, urlTerminer: string, debut: string, derniereSequence: number}} */
+        reunion: null,
+        surPage: false,
+        phrases: [],
         provisoire: '',
         etat: 'arret',
-        duree: '0:00:00',
+        duree: '00:00:00',
         nonEnvoyees: 0,
         morceauxEnAttente: 0,
         dernierEnvoi: '',
         erreur: '',
         disponible: reconnaissanceDisponible(),
-        audio: Boolean(urlAudio),
+        audio: false,
 
         init() {
-            try {
-                attente = JSON.parse(localStorage.getItem(cle) || '[]');
-            } catch {
-                attente = [];
-            }
-            sequence = Math.max(sequence, ...attente.map((s) => s.sequence), 0);
-            this.nonEnvoyees = attente.length;
-            this.tic();
-            chrono = setInterval(() => this.tic(), 1000);
-            minuteurEnvoi = setInterval(() => this.envoyer(), INTERVALLE_ENVOI);
             document.addEventListener('visibilitychange', () => {
                 if (document.visibilityState === 'hidden') this.envoyer(true);
             });
             window.addEventListener('pagehide', () => this.envoyer(true));
+            // Fermer l'onglet ou recharger couperait le micro : le navigateur demande confirmation.
+            window.addEventListener('beforeunload', (evenement) => {
+                if (this.enregistre) {
+                    evenement.preventDefault();
+                    evenement.returnValue = '';
+                }
+            });
+        },
+
+        get enregistre() {
+            return this.etat === 'ecoute' || this.etat === 'pause';
+        },
+
+        /** La page (ou la pastille) fait connaître la réunion en cours. Sans effet si elle est déjà suivie. */
+        connaitre(reunion, derniers = []) {
+            if (!reunion) {
+                this.oublier();
+                return;
+            }
+            if (this.reunion?.id === reunion.id) return;
+            this.liberer();
+            this.reunion = reunion;
+            this.audio = Boolean(reunion.urlAudio);
+            debutMs = new Date(reunion.debut).getTime();
+            this.phrases = derniers;
+            try {
+                attente = JSON.parse(localStorage.getItem(cle()) || '[]');
+            } catch {
+                attente = [];
+            }
+            sequence = Math.max(reunion.derniereSequence ?? 0, ...attente.map((s) => s.sequence), 0);
+            this.nonEnvoyees = attente.length;
+            this.tic();
+            chrono = setInterval(() => this.tic(), 1000);
+            minuteurEnvoi = setInterval(() => this.envoyer(), INTERVALLE_ENVOI);
             this.envoyer();
-            this.demarrer();
+        },
+
+        /** Plus aucune réunion en cours côté serveur. */
+        oublier() {
+            if (this.reunion && !this.enregistre) this.liberer();
         },
 
         tic() {
-            const s = secondes();
-            this.duree = `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+            this.duree = horodatage(secondes());
         },
 
+        /** Ouvre le micro : uniquement sur un clic (le navigateur l'exige). */
         demarrer() {
+            if (!this.reunion) return;
             if (!this.disponible) {
-                this.erreur = 'La reconnaissance vocale n’est pas disponible sur ce navigateur : utilisez Chrome ou Edge.';
+                this.erreur = messageErreurMicro('indisponible');
                 return;
             }
             this.erreur = '';
+            ecouteur?.arreter();
             ecouteur = new EcouteContinue({
+                prioritaire: true,
                 surFinal: (texte) => this.ajouter(texte),
                 surProvisoire: (texte) => (this.provisoire = texte),
                 surEtat: (etat, code) => {
+                    if (this.etat === 'fin') return;
                     this.etat = etat;
                     if (etat === 'erreur') {
-                        this.erreur = code === 'not-allowed' || code === 'service-not-allowed'
-                            ? 'Micro refusé : autorisez-le dans le navigateur, puis cliquez sur « Reprendre ».'
-                            : 'Micro indisponible : vérifiez qu’un micro est branché, puis cliquez sur « Reprendre ».';
+                        this.erreur = messageErreurMicro(code);
                         this.arreterAudio();
+                        libererEcran?.();
+                        libererEcran = null;
                     }
                 },
             });
-            ecouteur.demarrer();
+            if (!ecouteur.demarrer()) return;
             libererEcran ??= garderEcranAllume();
-            if (urlAudio) this.demarrerAudio();
+            if (this.reunion.urlAudio) this.demarrerAudio();
         },
 
         pause() {
@@ -114,9 +159,10 @@ export function reunionDirecte({ id, urlSegments, urlAudio = null, debut, dernie
         },
 
         reprendre() {
-            if (ecouteur && ecouteur.actif) {
+            if (ecouteur?.actif) {
+                this.erreur = '';
                 ecouteur.reprendre();
-                if (urlAudio) this.demarrerAudio();
+                if (this.reunion?.urlAudio) this.demarrerAudio();
             } else {
                 this.demarrer();
             }
@@ -130,32 +176,29 @@ export function reunionDirecte({ id, urlSegments, urlAudio = null, debut, dernie
             this.nonEnvoyees = attente.length;
             this.phrases.push({ texte, debut: segment.debut });
             if (this.phrases.length > PHRASES_AFFICHEES) this.phrases.splice(0, this.phrases.length - PHRASES_AFFICHEES);
-            this.$nextTick(() => {
-                const zone = this.$refs.fil;
-                if (zone) zone.scrollTop = zone.scrollHeight;
-            });
         },
 
-        horodatage(s) {
-            return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-        },
+        horodatage,
 
         /** Envoie les phrases en attente ; un lot renvoyé deux fois n'est enregistré qu'une fois. */
         async envoyer(avantDepart = false) {
-            if (envoiEnCours || attente.length === 0) return true;
+            if (!this.reunion || envoiEnCours || attente.length === 0) return true;
             envoiEnCours = true;
             const lot = attente.slice(0, 300);
             try {
-                const reponse = await fetch(urlSegments, {
+                const reponse = await fetch(this.reunion.urlSegments, {
                     method: 'POST',
                     keepalive: avantDepart,
                     headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': jeton() },
                     body: JSON.stringify({ segments: lot }),
                 });
                 if (reponse.status === 409) {
+                    // Réunion terminée ailleurs : on arrête tout.
                     attente = [];
                     memoriser();
-                    window.location.reload();
+                    const surPage = this.surPage;
+                    this.liberer();
+                    if (surPage) window.location.reload();
                     return false;
                 }
                 if (!reponse.ok) throw new Error(String(reponse.status));
@@ -218,6 +261,7 @@ export function reunionDirecte({ id, urlSegments, urlAudio = null, debut, dernie
         },
 
         async envoyerAudio() {
+            const urlAudio = this.reunion?.urlAudio;
             if (audioEnCours || !urlAudio) return;
             audioEnCours = true;
             try {
@@ -240,9 +284,10 @@ export function reunionDirecte({ id, urlSegments, urlAudio = null, debut, dernie
         },
 
         /** Termine : arrête l'écoute, envoie tout ce qui reste, puis demande le compte rendu. */
-        async terminer(evenement) {
-            const formulaire = evenement.target;
+        async terminer() {
+            if (!this.reunion || this.etat === 'fin') return;
             if (!window.confirm('Terminer la réunion ? Donald rédigera le compte rendu.')) return;
+            const urlTerminer = this.reunion.urlTerminer;
             this.etat = 'fin';
             clearInterval(minuteurEnvoi);
             ecouteur?.arreter();
@@ -256,14 +301,70 @@ export function reunionDirecte({ id, urlSegments, urlAudio = null, debut, dernie
                 await this.envoyerAudio();
                 await new Promise((resolve) => setTimeout(resolve, 500));
             }
-            libererEcran?.();
-            flux?.getTracks().forEach((piste) => piste.stop());
             try {
-                localStorage.removeItem(cle);
+                localStorage.removeItem(cle());
             } catch {
                 // Rien à nettoyer.
             }
+            this.liberer();
+            this.etat = 'fin';
+
+            // Envoi classique du formulaire : la page du compte rendu s'ouvre.
+            const formulaire = document.createElement('form');
+            formulaire.method = 'POST';
+            formulaire.action = urlTerminer;
+            formulaire.hidden = true;
+            const champ = document.createElement('input');
+            champ.type = 'hidden';
+            champ.name = '_token';
+            champ.value = jeton();
+            formulaire.append(champ);
+            document.body.append(formulaire);
             formulaire.submit();
+        },
+
+        /** Arrête tout sans rien demander (réunion terminée ailleurs, ou changement de réunion). */
+        liberer() {
+            clearInterval(chrono);
+            clearInterval(minuteurEnvoi);
+            const ancien = ecouteur;
+            ecouteur = null;
+            ancien?.arreter();
+            this.arreterAudio();
+            flux?.getTracks().forEach((piste) => piste.stop());
+            flux = null;
+            libererEcran?.();
+            libererEcran = null;
+            morceaux = [];
+            attente = [];
+            this.reunion = null;
+            this.phrases = [];
+            this.provisoire = '';
+            this.etat = 'arret';
+            this.erreur = '';
+            this.nonEnvoyees = 0;
+            this.morceauxEnAttente = 0;
+            this.dernierEnvoi = '';
+        },
+    };
+
+    return magasin;
+}
+
+/**
+ * Page « Réunion en cours » : affiche l'enregistreur global en grand.
+ */
+export function reunionDirecte({ reunion, derniers = [], demarrer = false }) {
+    return {
+        init() {
+            this.$store.reunion.connaitre(reunion, derniers);
+            this.$store.reunion.surPage = true;
+            // Juste après le clic « Démarrer l'enregistrement » de la page précédente.
+            if (demarrer && !this.$store.reunion.enregistre) this.$store.reunion.demarrer();
+        },
+
+        destroy() {
+            this.$store.reunion.surPage = false;
         },
     };
 }
@@ -273,19 +374,25 @@ export function reunionDirecte({ id, urlSegments, urlAudio = null, debut, dernie
  */
 export function reunionAttente({ urlEtat, statut }) {
     return {
+        minuteur: null,
+
         init() {
-            const minuteur = setInterval(async () => {
+            this.minuteur = setInterval(async () => {
                 try {
                     const reponse = await fetch(urlEtat, { headers: { Accept: 'application/json' } });
                     const donnees = await reponse.json();
                     if (donnees.statut !== statut) {
-                        clearInterval(minuteur);
+                        clearInterval(this.minuteur);
                         window.location.reload();
                     }
                 } catch {
                     // Nouvel essai au prochain passage.
                 }
             }, 10000);
+        },
+
+        destroy() {
+            clearInterval(this.minuteur);
         },
     };
 }

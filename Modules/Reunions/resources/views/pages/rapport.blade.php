@@ -12,6 +12,20 @@
         </x-slot:actions>
     </x-core::titre>
 
+    <form method="POST" action="{{ route('reunions.demander', $reunion) }}" class="carte p-4 md:p-5 mb-6 flex flex-col gap-3 print:hidden">
+        @csrf
+        <label for="demande-reunion" class="font-display font-extrabold text-lg flex items-center gap-2">
+            <x-core::icone nom="donalde" /> Demander à Donald de travailler sur cette réunion
+        </label>
+        <textarea id="demande-reunion" name="demande" rows="2" maxlength="2000" required class="saisie !min-h-[72px]"
+                  placeholder="ex. Fais un compte rendu à envoyer aux participants · Liste les décisions avec leurs responsables · Prépare le courrier de suivi pour M. Koné">{{ old('demande') }}</textarea>
+        @error('demande')<p class="text-sm text-alerte m-0">{{ $message }}</p>@enderror
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <p class="aide m-0">Donald lit la réunion (compte rendu et transcription), puis vous répond dans une discussion. Elle propose, vous validez : rien n’est envoyé sans vous.</p>
+            <button class="btn btn-noir"><x-core::icone nom="envoyer" /> Demander à Donald</button>
+        </div>
+    </form>
+
     @if($statut === \Modules\Reunions\Enums\StatutReunion::Redaction)
         <div class="carte p-6 flex items-center gap-3" x-data="reunionAttente({ urlEtat: @js(route('reunions.etat', $reunion)), statut: @js($statut->value) })">
             <span class="onde text-or-brun"><i></i><i></i><i></i><i></i></span>

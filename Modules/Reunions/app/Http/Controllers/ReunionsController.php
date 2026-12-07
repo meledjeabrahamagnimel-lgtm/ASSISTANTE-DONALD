@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Modules\Assistant\Contracts\Transcription;
+use Modules\Assistant\Services\Donald;
 use Modules\Core\Enums\Pole;
 use Modules\Core\Models\AuditLog;
 use Modules\Reunions\Contracts\RedacteurRapport;
@@ -58,7 +59,8 @@ class ReunionsController extends Controller
         ]);
         AuditLog::noter('reunion.commencee', $reunion, ['titre' => $reunion->titre]);
 
-        return redirect()->route('reunions.show', $reunion);
+        // Le clic sur « Démarrer l'enregistrement » ouvre aussi le micro sur la page suivante.
+        return redirect()->route('reunions.show', $reunion)->with('demarrer', true);
     }
 
     public function show(Reunion $reunion): View
@@ -66,7 +68,7 @@ class ReunionsController extends Controller
         if ($reunion->estEnCours()) {
             return view('reunions::pages.direct', [
                 'reunion' => $reunion,
-                'derniereSequence' => (int) $reunion->segments()->where('source', SegmentReunion::NAVIGATEUR)->max('sequence'),
+                'configuration' => $reunion->configurationEnregistreur(),
                 'derniersSegments' => $reunion->segments()->where('source', SegmentReunion::NAVIGATEUR)->orderByDesc('sequence')->limit(20)->get()->reverse()->values(),
             ]);
         }
@@ -198,6 +200,26 @@ class ReunionsController extends Controller
         AuditLog::noter('reunion.taches_creees', $reunion, ['nombre' => count($actions)]);
 
         return back()->with('succes', count($actions).' tâche(s) créée(s) à partir du compte rendu.');
+    }
+
+    /**
+     * « Demander à Donald de travailler sur cette réunion » : la demande part
+     * dans une nouvelle discussion, avec la réunion en contexte, et l'on ouvre
+     * cette discussion. Donald propose ; rien n'est envoyé à un tiers.
+     */
+    public function demander(Request $request, Reunion $reunion, Donald $donald): RedirectResponse
+    {
+        $demande = trim($request->validate(['demande' => ['required', 'string', 'max:2000']])['demande']);
+
+        $message = "À propos de la réunion « {$reunion->titre} » (réunion n° {$reunion->id}, du {$reunion->debut_at->format('d/m/Y à H\hi')}, "
+            .mb_strtolower($reunion->statut->libelle()).") : {$demande}\n\n"
+            ."Lis d'abord cette réunion avec l'outil lire_reunions (identifiant {$reunion->id}) : compte rendu et extraits de la transcription.";
+
+        $reponse = $donald->demander($message);
+        $reponse->conversation?->update(['titre' => mb_substr('Réunion « '.$reunion->titre.' » : '.$demande, 0, 120)]);
+        AuditLog::noter('reunion.demande_donald', $reunion, ['conversation' => $reponse->conversation_id]);
+
+        return redirect()->route('assistant.index', ['conversation' => $reponse->conversation_id]);
     }
 
     public function destroy(Reunion $reunion): RedirectResponse
