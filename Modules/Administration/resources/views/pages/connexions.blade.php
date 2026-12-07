@@ -1,6 +1,5 @@
 <x-core::layouts.app titre="Connexions">
     <x-core::titre surtitre="Super administration" titre="Connexions et clés" sous="Les valeurs saisies ici sont chiffrées (AES-256) et priment sur le fichier .env. Une clé secrète n'est jamais réaffichée : laisser vide pour la conserver." />
-    @include('administration::partials.onglets')
 
     <div class="grid xl:grid-cols-2 gap-6 items-start">
         @foreach($services as $cle => $service)

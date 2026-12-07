@@ -3,6 +3,7 @@
 namespace Modules\Core\Providers;
 
 use Illuminate\Console\Events\CommandFinished;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Artisan;
@@ -16,6 +17,7 @@ use Modules\Core\Console\VerifierJournal;
 use Modules\Core\Http\Middleware\ExigerConfirmationRecente;
 use Modules\Core\Http\Middleware\ExigerDoubleAuth;
 use Modules\Core\Http\Middleware\ReserveAuxAdministrateurs;
+use Modules\Core\Models\Mesure;
 use Modules\Core\Support\Fcfa;
 use Modules\Core\Support\Navigation;
 use Modules\Core\Support\Outils;
@@ -61,7 +63,7 @@ class CoreServiceProvider extends ModuleServiceProvider
 
         $navigation = $this->app->make(Navigation::class);
         $navigation->ajouter('aujourdhui', "Aujourd'hui", 'core.aujourdhui', 'soleil', 10, true, groupe: 'pilotage');
-        $navigation->ajouter('securite', 'Sécurité', 'core.securite', 'bouclier', 93, groupe: 'systeme');
+        $navigation->ajouter('securite', 'Sécurité', 'core.securite', 'bouclier', 93, groupe: 'systeme', espace: Navigation::ESPACE_COMMUN);
         $navigation->ajouter('reglages', 'Réglages', 'core.reglages', 'reglages', 95, groupe: 'systeme');
 
         Blade::directive('fcfa', fn (string $expression): string => '<?php echo e('.Fcfa::class."::format($expression)); ?>");
@@ -71,6 +73,14 @@ class CoreServiceProvider extends ModuleServiceProvider
                 ->with('navigationGroupes', $navigation->groupes())
                 ->with('navigationMobile', $navigation->mobiles());
         });
+    }
+
+    /**
+     * Purge quotidienne des mesures de temps de réponse de plus de 14 jours.
+     */
+    protected function configureSchedules(Schedule $schedule): void
+    {
+        $schedule->command('model:prune', ['--model' => [Mesure::class]])->dailyAt('03:10')->name('donald-purge-mesures');
     }
 
     /**

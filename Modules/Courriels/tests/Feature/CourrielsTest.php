@@ -154,7 +154,7 @@ class CourrielsTest extends TestCase
     {
         $this->actingAs(User::factory()->create(['role' => Role::SuperAdmin]));
 
-        $this->get(route('courriels.index'))->assertForbidden();
+        $this->get(route('courriels.index'))->assertRedirect(route('admin.index'));
     }
 
     public function test_donald_liste_les_courriels_du_jour_par_expediteur(): void

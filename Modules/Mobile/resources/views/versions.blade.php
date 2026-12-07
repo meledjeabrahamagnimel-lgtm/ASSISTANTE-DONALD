@@ -2,7 +2,6 @@
     <x-core::titre surtitre="Super administration" titre="Application mobile" sous="Déposez chaque nouvelle version de l'APK : le lien public la propose aussitôt, et l'application signale la mise à jour.">
         <x-slot:actions><a href="{{ route('mobile.telecharger') }}" target="_blank" rel="noopener" class="btn btn-blanc"><x-core::icone nom="oeil" /> Page de téléchargement</a></x-slot:actions>
     </x-core::titre>
-    @include('administration::partials.onglets')
 
     <div class="grid xl:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
         <div class="flex flex-col gap-6">

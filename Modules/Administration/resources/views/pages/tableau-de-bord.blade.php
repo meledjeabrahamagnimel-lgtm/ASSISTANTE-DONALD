@@ -1,6 +1,5 @@
 <x-core::layouts.app titre="Administration">
     <x-core::titre surtitre="Super administration" titre="La plateforme, sous contrôle" sous="Connexions, comptes, journal : tout ce qui fait tourner Donald. Cet espace exige la double authentification." />
-    @include('administration::partials.onglets')
 
     @foreach($alertes as $alerte)
         <div class="toast t-alerte mb-3 w-full"><x-core::icone nom="alerte" class="text-alerte" /><span>{{ $alerte }}</span></div>

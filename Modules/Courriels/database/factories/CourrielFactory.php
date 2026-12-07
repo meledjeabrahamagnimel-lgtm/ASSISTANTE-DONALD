@@ -24,7 +24,7 @@ class CourrielFactory extends Factory
             'expediteur_email' => fake()->safeEmail(),
             'destinataires' => 'proprietaire@exemple.test',
             'sujet' => fake()->sentence(5),
-            'recu_le' => now()->subHour(),
+            'recu_le' => now()->subHour()->max(today()),
             'extrait' => mb_substr($corps, 0, 300),
             'corps' => $corps,
             'resume' => null,

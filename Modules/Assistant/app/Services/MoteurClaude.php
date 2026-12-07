@@ -12,6 +12,7 @@ use Modules\Assistant\Models\Conversation;
 use Modules\Assistant\Models\Message;
 use Modules\Assistant\Support\Phrases;
 use Modules\Assistant\Support\Reponse;
+use Modules\Core\Models\Mesure;
 
 /**
  * Moteur Claude (API Messages + outils), boucle d'outils gérée ici : Claude
@@ -54,6 +55,7 @@ class MoteurClaude implements MoteurDonalde
 
         try {
             for ($tour = 0; $tour < self::TOURS_MAX; $tour++) {
+                $debut = microtime(true);
                 $reponse = $client->beta->messages->create(
                     maxTokens: $this->config['max_tokens'],
                     messages: $messages,
@@ -65,6 +67,7 @@ class MoteurClaude implements MoteurDonalde
                     fallbacks: 'default',
                 );
 
+                Mesure::noter('moteur', 'Réponse de Claude', $debut);
                 $entree += $reponse->usage->inputTokens ?? 0;
                 $sortie += $reponse->usage->outputTokens ?? 0;
 
@@ -95,8 +98,11 @@ class MoteurClaude implements MoteurDonalde
                 $messages[] = ['role' => 'user', 'content' => $resultats];
             }
         } catch (RateLimitException) {
+            Mesure::noter('moteur', 'Réponse de Claude (saturé)', $debut ?? microtime(true), false);
+
             return new Reponse(Phrases::SATUREE, $actions);
         } catch (APIStatusException|APIConnectionException $exception) {
+            Mesure::noter('moteur', 'Réponse de Claude (erreur)', $debut ?? microtime(true), false);
             Log::error('Donald : erreur de l\'API Claude', ['message' => $exception->getMessage()]);
 
             return new Reponse(Phrases::MOTEUR_INJOIGNABLE, $actions);

@@ -1,6 +1,5 @@
 <x-core::layouts.app titre="Utilisateurs">
     <x-core::titre surtitre="Super administration" titre="Comptes d'accès" sous="Un compte est créé par invitation : la personne reçoit un lien pour choisir son mot de passe. Aucun mot de passe ne transite par l'administrateur." />
-    @include('administration::partials.onglets')
 
     <div class="grid lg:grid-cols-[1fr_360px] gap-6 items-start">
         <section class="carte overflow-x-auto">
