@@ -186,6 +186,19 @@
     .tableau td { padding: 12px; border-bottom: 1px dashed #E0E0E0; vertical-align: middle; }
     .tableau tr:last-child td { border-bottom: 0; }
     .chiffre { font-family: var(--font-mono); font-weight: 700; white-space: nowrap; }
+
+    /* Réponse rédigée par Donald (Markdown converti, HTML brut retiré). */
+    .texte-riche { line-height: 1.65; overflow-wrap: anywhere; }
+    .texte-riche > * + * { margin-top: .8em; }
+    .texte-riche h1, .texte-riche h2, .texte-riche h3 { font-weight: 700; margin-top: 1.4em; }
+    .texte-riche h1 { font-size: 1.35rem; } .texte-riche h2 { font-size: 1.2rem; } .texte-riche h3 { font-size: 1.05rem; }
+    .texte-riche ul { list-style: disc; padding-left: 1.4em; } .texte-riche ol { list-style: decimal; padding-left: 1.4em; }
+    .texte-riche a { text-decoration: underline; }
+    .texte-riche code { font-family: var(--font-mono); font-size: .9em; background: #F5F5F5; padding: 1px 4px; border-radius: 4px; }
+    .texte-riche pre { background: #F5F5F5; padding: 12px; border-radius: 8px; overflow-x: auto; }
+    .texte-riche table { width: 100%; border-collapse: collapse; font-size: 14px; display: block; overflow-x: auto; }
+    .texte-riche th, .texte-riche td { border: 1px solid #E0E0E0; padding: 6px 10px; text-align: left; }
+    .texte-riche blockquote { border-left: 3px solid #FFD700; padding-left: 12px; color: #525252; }
 }
 
 @keyframes monte { from { opacity: 0; transform: translateY(12px); } }

@@ -12,5 +12,6 @@
     "Tiers": true,
     "Mobile": true,
     "Courriels": true,
-    "Reunions": true
+    "Reunions": true,
+    "Travaux": true
 }

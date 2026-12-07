@@ -1,0 +1,30 @@
+{
+    "name": "nwidart/travaux",
+    "description": "",
+    "authors": [
+        {
+            "name": "Nicolas Widart",
+            "email": "n.widart@gmail.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": [],
+            "aliases": {
+
+            }
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Travaux\\": "app/",
+            "Modules\\Travaux\\Database\\Factories\\": "database/factories/",
+            "Modules\\Travaux\\Database\\Seeders\\": "database/seeders/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Travaux\\Tests\\": "tests/"
+        }
+    }
+}
