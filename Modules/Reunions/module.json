@@ -1,0 +1,11 @@
+{
+    "name": "Reunions",
+    "alias": "reunions",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Reunions\\Providers\\ReunionsServiceProvider"
+    ],
+    "files": []
+}
