@@ -2,11 +2,13 @@ import Alpine from 'alpinejs';
 import { EcouteContinue, reconnaissanceDisponible } from './voix';
 import donaldeDiscussion from './discussion';
 import { reunionDirecte, reunionAttente } from './reunion';
+import { travailSuivi } from './travail';
 
 window.Alpine = Alpine;
 Alpine.data('donaldeDiscussion', donaldeDiscussion);
 Alpine.data('reunionDirecte', reunionDirecte);
 Alpine.data('reunionAttente', reunionAttente);
+Alpine.data('travailSuivi', travailSuivi);
 Alpine.start();
 
 // Confirmation avant suppression et envoi automatique des filtres (sans gestionnaire en ligne : compatible CSP).

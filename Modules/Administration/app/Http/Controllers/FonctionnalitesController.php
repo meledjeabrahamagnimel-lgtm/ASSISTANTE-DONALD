@@ -33,6 +33,7 @@ class FonctionnalitesController extends Controller
         'Mobile' => 'API et application Android.',
         'Courriels' => 'Relève et résumé de la boîte mail de l’administrateur.',
         'Reunions' => 'Assistance aux réunions et comptes rendus.',
+        'Travaux' => 'Travaux longs de Donald en mode agent : analyses, rapports et fichiers.',
     ];
 
     public function index(): View

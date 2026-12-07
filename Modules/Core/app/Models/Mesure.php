@@ -30,6 +30,7 @@ class Mesure extends Model
         'moteur' => 'Moteur IA (Claude)',
         'voix' => 'Voix (ElevenLabs)',
         'courriels' => 'Relève des courriels',
+        'agent' => 'Agent (travaux longs)',
     ];
 
     protected $fillable = ['type', 'libelle', 'duree_ms', 'succes', 'statut'];
