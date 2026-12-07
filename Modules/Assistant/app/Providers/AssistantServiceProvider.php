@@ -2,6 +2,8 @@
 
 namespace Modules\Assistant\Providers;
 
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Modules\Assistant\Console\ClonerVoix;
 use Modules\Assistant\Console\PreparerVoix;
 use Modules\Assistant\Contracts\MoteurDonalde;
@@ -14,6 +16,7 @@ use Modules\Assistant\Services\MoteurNonConfigure;
 use Modules\Assistant\Services\SyntheseElevenLabs;
 use Modules\Assistant\Services\SyntheseNavigateur;
 use Modules\Assistant\Services\TranscriptionElevenLabs;
+use Modules\Core\Enums\Role;
 use Modules\Core\Support\Navigation;
 use Nwidart\Modules\Support\ModuleServiceProvider;
 
@@ -59,5 +62,8 @@ class AssistantServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         $this->app->make(Navigation::class)->ajouter('assistant', 'Parler à Donald', 'assistant.index', 'donalde', 15, groupe: 'pilotage');
+
+        // Renommer ou supprimer une discussion : réservé au propriétaire de Donald.
+        Gate::define('gerer-conversations', fn (User $utilisateur): bool => $utilisateur->role === Role::Proprietaire && $utilisateur->actif);
     }
 }

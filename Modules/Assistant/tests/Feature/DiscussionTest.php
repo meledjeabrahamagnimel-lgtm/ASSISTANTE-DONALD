@@ -9,6 +9,8 @@ use Modules\Assistant\Models\Conversation;
 use Modules\Assistant\Services\ExecuteurOutils;
 use Modules\Assistant\Support\Phrases;
 use Modules\Assistant\Support\Reponse;
+use Modules\Core\Enums\Role;
+use Modules\Core\Models\AuditLog;
 use Tests\TestCase;
 
 class DiscussionTest extends TestCase
@@ -58,5 +60,56 @@ class DiscussionTest extends TestCase
             $this->assertMatchesRegularExpression('/^[a-z_]{3,64}$/', $definition['name']);
             $this->assertSame('object', $definition['inputSchema']['type']);
         }
+    }
+
+    public function test_le_proprietaire_supprime_une_discussion_et_ses_messages(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => Role::Proprietaire]));
+        $gardee = Conversation::query()->create(['titre' => 'À garder']);
+        $supprimee = Conversation::query()->create(['titre' => 'À supprimer']);
+        $supprimee->ajouter('user', 'Bonjour');
+        $supprimee->ajouter('assistant', 'Bonjour !');
+
+        $this->get(route('assistant.index', ['conversation' => $gardee->id]))->assertOk()
+            ->assertSee(route('assistant.conversations.supprimer', $supprimee), false)
+            ->assertSee('data-confirmer', false);
+
+        $this->delete(route('assistant.conversations.supprimer', $supprimee), ['ouverte' => $gardee->id])
+            ->assertRedirect(route('assistant.index', ['conversation' => $gardee->id]))
+            ->assertSessionHas('succes');
+
+        $this->assertModelMissing($supprimee);
+        $this->assertModelExists($gardee);
+        $this->assertDatabaseMissing('messages_donalde', ['conversation_id' => $supprimee->id]);
+        $this->assertTrue(AuditLog::query()->where('action', 'conversation.supprimee')->where('cible_id', $supprimee->id)->exists());
+
+        // Supprimer la discussion ouverte ramène à une nouvelle discussion.
+        $this->delete(route('assistant.conversations.supprimer', $gardee), ['ouverte' => $gardee->id])
+            ->assertRedirect(route('assistant.index'));
+    }
+
+    public function test_le_proprietaire_renomme_une_discussion(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => Role::Proprietaire]));
+        $conversation = Conversation::query()->create(['titre' => 'Ancien titre']);
+
+        $this->patch(route('assistant.conversations.renommer', $conversation), ['titre' => 'Banque NSIA'])
+            ->assertRedirect(route('assistant.index'));
+
+        $this->assertSame('Banque NSIA', $conversation->fresh()->titre);
+        $this->patch(route('assistant.conversations.renommer', $conversation), ['titre' => ''])->assertSessionHasErrors('titre');
+    }
+
+    public function test_un_collaborateur_ne_peut_ni_supprimer_ni_renommer_une_discussion(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => Role::Collaborateur]));
+        $conversation = Conversation::query()->create(['titre' => 'Privée']);
+
+        $this->delete(route('assistant.conversations.supprimer', $conversation))->assertForbidden();
+        $this->patch(route('assistant.conversations.renommer', $conversation), ['titre' => 'X'])->assertForbidden();
+        $this->get(route('assistant.index'))->assertOk()->assertDontSee(route('assistant.conversations.supprimer', $conversation), false);
+
+        $this->assertModelExists($conversation);
+        $this->assertSame('Privée', $conversation->fresh()->titre);
     }
 }

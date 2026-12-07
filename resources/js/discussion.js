@@ -1,18 +1,25 @@
-import { EcouteContinue, garderEcranAllume, parler, arreterParole, reconnaissanceDisponible } from './voix';
+import { EcouteContinue, garderEcranAllume, parler, arreterParole, reconnaissanceDisponible, messageErreurMicro } from './voix';
 
 /** Silence (ms) après lequel, en mains libres, la phrase est envoyée à Donald. */
 const SILENCE_ENVOI = 2000;
+/** Hauteur maximale de la zone de saisie avant défilement (px). */
+const HAUTEUR_SAISIE_MAX = 260;
 
 /**
  * Composant Alpine de l'écran « Discussion avec Donald ».
- * Texte et voix : le micro reste ouvert jusqu'à ce que vous l'arrêtiez, et le
- * mode mains libres permet une conversation de plusieurs heures.
+ *
+ * Bouton micro : un clic ouvre le micro, le bouton devient « Arrêter » (carré
+ * qui pulse). Le texte s'écrit dans la zone de saisie pendant que vous parlez ;
+ * rien n'est envoyé tant que vous ne cliquez pas sur Envoyer. Le micro reste
+ * ouvert, même pendant les silences, jusqu'au second clic.
+ *
+ * Mode mains libres (à activer soi-même) : chaque phrase part après une pause
+ * de 2 secondes et Donald répond à voix haute.
  */
 export default ({ urlEnvoyer, urlVoix, conversation = null, messages = [] }) => {
     // Hors de l'état réactif d'Alpine : objets techniques du micro.
     let ecouteur = null;
     let libererEcran = null;
-    let chrono = null;
     let minuteurSilence = null;
     let phrase = '';
 
@@ -26,18 +33,35 @@ export default ({ urlEnvoyer, urlVoix, conversation = null, messages = [] }) => 
         mainsLibres: false,
         voixActive: true,
         transcription: '',
-        duree: '0:00',
         erreurMicro: '',
         micro: reconnaissanceDisponible(),
+        listeOuverte: false,
 
         init() {
             this.$nextTick(() => this.defiler());
-            window.addEventListener('beforeunload', () => this.arreterMicro());
+        },
+
+        destroy() {
+            this.arreterMicro();
+            arreterParole();
         },
 
         defiler() {
             const zone = this.$refs.fil;
             if (zone) zone.scrollTop = zone.scrollHeight;
+        },
+
+        /** La zone de saisie grandit avec le texte, jusqu'à une limite. */
+        ajuster(champ) {
+            if (!champ) return;
+            champ.style.height = 'auto';
+            champ.style.height = `${Math.min(champ.scrollHeight, HAUTEUR_SAISIE_MAX)}px`;
+        },
+
+        toucheEntree(evenement) {
+            if (evenement.shiftKey || evenement.isComposing) return;
+            evenement.preventDefault();
+            this.envoyer();
         },
 
         async envoyer(texte = null) {
@@ -62,7 +86,14 @@ export default ({ urlEnvoyer, urlVoix, conversation = null, messages = [] }) => 
                 });
                 const donnees = await reponse.json();
                 if (!reponse.ok) throw new Error(donnees.message || 'Erreur');
+                const nouvelle = this.conversation !== donnees.conversation;
                 this.conversation = donnees.conversation;
+                if (nouvelle) {
+                    // L'adresse suit la conversation : un rechargement la retrouve.
+                    const adresse = new URL(window.location.href);
+                    adresse.searchParams.set('conversation', donnees.conversation);
+                    window.history.replaceState(window.history.state, '', adresse);
+                }
                 this.messages.push({ role: 'assistant', contenu: donnees.reponse, actions: donnees.actions || [] });
                 this.$nextTick(() => this.defiler());
                 if (this.voixActive) await this.dire(donnees.reponse);
@@ -85,13 +116,10 @@ export default ({ urlEnvoyer, urlVoix, conversation = null, messages = [] }) => 
         },
 
         /**
-         * Bouton micro : dictée continue écrite en direct dans la zone de saisie
-         * (texte provisoire visible pendant que vous parlez). Rien n'est envoyé :
-         * vous relisez, corrigez, puis cliquez sur Envoyer. Le micro reste
-         * ouvert jusqu'au prochain clic.
+         * Bouton micro : ouvre le micro, ou l'arrête s'il est ouvert. Le texte
+         * provisoire puis définitif s'écrit dans la zone de saisie.
          */
         dicter() {
-            if (!this.micro) return;
             if (this.ecoute) {
                 this.arreterMicro();
                 return;
@@ -126,6 +154,7 @@ export default ({ urlEnvoyer, urlVoix, conversation = null, messages = [] }) => 
                     this.programmerEnvoi();
                 },
                 surProvisoire: (provisoire) => {
+                    this.transcription = `${phrase} ${provisoire}`.trim();
                     if (provisoire) clearTimeout(minuteurSilence);
                     else this.programmerEnvoi();
                 },
@@ -147,44 +176,33 @@ export default ({ urlEnvoyer, urlVoix, conversation = null, messages = [] }) => 
             }, SILENCE_ENVOI);
         },
 
-        ouvrirMicro({ surFinal, surProvisoire = null }) {
+        ouvrirMicro({ surFinal, surProvisoire }) {
             arreterParole();
             this.erreurMicro = '';
             this.transcription = '';
             phrase = '';
-            const debut = Date.now();
             ecouteur = new EcouteContinue({
                 surFinal,
-                surProvisoire: (provisoire) => {
-                    if (this.mainsLibres) this.transcription = `${phrase} ${provisoire}`.trim();
-                    surProvisoire?.(provisoire);
-                },
-                surEtat: (etat, erreur) => {
+                surProvisoire,
+                surEtat: (etat, code) => {
                     this.etatMicro = etat;
                     if (etat === 'erreur') {
-                        this.erreurMicro = erreur === 'not-allowed' || erreur === 'service-not-allowed'
-                            ? 'Micro refusé : autorisez-le dans le navigateur (icône à gauche de l’adresse).'
-                            : 'Micro indisponible sur cet appareil.';
-                        this.arreterMicro(false);
+                        const message = messageErreurMicro(code);
+                        this.arreterMicro();
+                        this.erreurMicro = message;
                     }
                 },
             });
             this.ecoute = true;
-            ecouteur.demarrer();
+            if (!ecouteur.demarrer()) return;
             libererEcran = garderEcranAllume();
-            chrono = setInterval(() => {
-                const s = Math.floor((Date.now() - debut) / 1000);
-                const h = Math.floor(s / 3600);
-                const m = Math.floor((s % 3600) / 60);
-                this.duree = (h ? `${h}:${String(m).padStart(2, '0')}` : `${m}`) + `:${String(s % 60).padStart(2, '0')}`;
-            }, 1000);
         },
 
-        arreterMicro(effacerErreur = true) {
+        arreterMicro() {
             clearTimeout(minuteurSilence);
-            clearInterval(chrono);
-            ecouteur?.arreter();
+            const ancien = ecouteur;
             ecouteur = null;
+            ancien?.arreter();
             libererEcran?.();
             libererEcran = null;
             phrase = '';
@@ -192,8 +210,7 @@ export default ({ urlEnvoyer, urlVoix, conversation = null, messages = [] }) => 
             this.mainsLibres = false;
             this.etatMicro = 'arret';
             this.transcription = '';
-            this.duree = '0:00';
-            if (effacerErreur === true) this.erreurMicro = '';
+            this.erreurMicro = '';
         },
 
         relire(texte) {
