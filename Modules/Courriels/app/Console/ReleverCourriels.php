@@ -3,6 +3,7 @@
 namespace Modules\Courriels\Console;
 
 use Illuminate\Console\Command;
+use Modules\Core\Models\Mesure;
 use Modules\Courriels\Contracts\BoiteMail;
 use Modules\Courriels\Services\Releve;
 use Throwable;
@@ -25,9 +26,12 @@ class ReleverCourriels extends Command
             return self::SUCCESS;
         }
 
+        $debut = microtime(true);
         try {
             $nouveaux = $releve->executer();
+            Mesure::noter('courriels', 'Relève IMAP', $debut);
         } catch (Throwable $exception) {
+            Mesure::noter('courriels', 'Relève IMAP', $debut, false);
             report($exception);
             $this->error('Relève impossible : '.$exception->getMessage());
 

@@ -4,7 +4,6 @@
             <form method="POST" action="{{ route('admin.journal.verifier') }}">@csrf<button class="btn btn-or"><x-core::icone nom="bouclier" /> Vérifier l'intégrité</button></form>
         </x-slot:actions>
     </x-core::titre>
-    @include('administration::partials.onglets')
 
     <div class="flex flex-wrap gap-2 mb-4">
         @foreach($familles as $cle => $libelle)

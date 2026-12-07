@@ -5,6 +5,7 @@ namespace Modules\Assistant\Services;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Modules\Assistant\Contracts\SyntheseVocale;
+use Modules\Core\Models\Mesure;
 
 /**
  * Voix clonée de Donald via ElevenLabs (voir la commande donalde:voix:cloner).
@@ -31,6 +32,7 @@ class SyntheseElevenLabs implements SyntheseVocale
             return (string) $disque->get($chemin);
         }
 
+        $debut = microtime(true);
         $audio = Http::withHeaders(['xi-api-key' => $this->config['cle_api'], 'Accept' => 'audio/mpeg'])
             ->timeout(60)
             ->post("https://api.elevenlabs.io/v1/text-to-speech/{$this->config['voix_id']}?output_format=mp3_44100_128", [
@@ -40,6 +42,7 @@ class SyntheseElevenLabs implements SyntheseVocale
             ])
             ->throw()
             ->body();
+        Mesure::noter('voix', 'Synthèse vocale', $debut);
 
         $disque->put($chemin, $audio);
 

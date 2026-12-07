@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Modules\Core\Http\Middleware\BloquerSondes;
 use Modules\Core\Http\Middleware\CompteActif;
 use Modules\Core\Http\Middleware\EnTetesSecurite;
+use Modules\Core\Http\Middleware\MesurerTempsDeReponse;
+use Modules\Core\Http\Middleware\SeparerLesEspaces;
 
 require __DIR__.'/modules.php';
 
@@ -17,9 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Sécurité : en-têtes (CSP, HSTS…) et coupure des comptes désactivés.
+        // Sécurité : en-têtes (CSP, HSTS…), coupure des comptes désactivés, séparation
+        // console / application, mesure des temps de réponse.
         $middleware->prepend(BloquerSondes::class);
-        $middleware->web(append: [EnTetesSecurite::class, CompteActif::class]);
+        $middleware->web(append: [EnTetesSecurite::class, CompteActif::class, SeparerLesEspaces::class, MesurerTempsDeReponse::class]);
         $middleware->api(append: [EnTetesSecurite::class]);
         $middleware->encryptCookies();
         $middleware->trustProxies(at: env('TRUSTED_PROXIES') ? explode(',', (string) env('TRUSTED_PROXIES')) : null);

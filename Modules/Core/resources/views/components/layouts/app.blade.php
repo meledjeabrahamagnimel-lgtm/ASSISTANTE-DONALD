@@ -1,8 +1,10 @@
 @props(['titre' => null])
 @php
     $utilisateur = auth()->user();
-    $nonLues = $utilisateur?->unreadNotifications()->count() ?? 0;
-    $actif = fn (array $e): bool => str_ends_with($e['route'], '.index')
+    $console = $utilisateur?->role === \Modules\Core\Enums\Role::SuperAdmin;
+    $accueil = $console && Route::has('admin.index') ? route('admin.index') : route('core.aujourdhui');
+    $nonLues = $console ? 0 : ($utilisateur?->unreadNotifications()->count() ?? 0);
+    $actif = fn (array $e): bool => str_ends_with($e['route'], '.index') && $e['route'] !== 'admin.index'
         ? request()->routeIs(str($e['route'])->beforeLast('.').'.*')
         : request()->routeIs($e['route'], $e['route'].'.*');
 @endphp
@@ -11,7 +13,7 @@
 
     {{-- Barre latérale (ordinateur) --}}
     <aside class="barre-laterale hidden lg:flex fixed inset-y-0 left-0 z-40 w-[272px] flex-col" aria-label="Navigation principale">
-        <a href="{{ route('core.aujourdhui') }}" class="px-6 pt-5 pb-4 text-black no-underline" aria-label="Accueil Donald">
+        <a href="{{ $accueil }}" class="px-6 pt-5 pb-4 text-black no-underline" aria-label="Accueil Donald">
             <x-core::marque compacte />
         </a>
         <nav class="flex-1 overflow-y-auto px-3 pb-3 flex flex-col gap-3">
@@ -46,18 +48,22 @@
     {{-- Barre du haut --}}
     <header class="sticky top-0 z-30 verre border-b border-trait" style="padding-top: env(safe-area-inset-top)">
         <div class="max-w-[1200px] mx-auto px-4 md:px-6 min-h-[64px] flex items-center gap-3">
-            <a href="{{ route('core.aujourdhui') }}" class="text-black no-underline flex-none lg:hidden" aria-label="Accueil Donald">
+            <a href="{{ $accueil }}" class="text-black no-underline flex-none lg:hidden" aria-label="Accueil Donald">
                 <x-core::marque compacte />
             </a>
             @if($titre)
                 <p class="hidden lg:block font-display font-extrabold text-lg m-0 truncate">{{ $titre }}</p>
             @endif
             <div class="flex items-center gap-1 ml-auto">
+                @if($console)
+                    <span class="badge b-noir hidden sm:inline-flex"><x-core::icone nom="serveur" taille="14" class="text-or" /> Console de la plateforme</span>
+                @else
                 <a href="{{ route('core.notifications') }}" class="btn btn-texte btn-icone relative" aria-label="Notifications">
                     <x-core::icone nom="cloche" />
                     @if($nonLues)<span class="compteur absolute -top-0.5 -right-0.5">{{ $nonLues }}</span>@endif
                 </a>
-                @if(Route::has('assistant.index'))
+                @endif
+                @if(! $console && Route::has('assistant.index'))
                     <a href="{{ route('assistant.index') }}" class="btn btn-or btn-sm hidden md:inline-flex whitespace-nowrap"><x-core::icone nom="micro" /> Parler à Donald</a>
                 @endif
                 <button type="button" class="btn btn-texte btn-icone lg:hidden" @click="menu = true" aria-label="Ouvrir le menu"><x-core::icone nom="menu" /></button>
@@ -70,7 +76,11 @@
     </main>
 
     <footer class="hidden md:block border-t border-trait py-6 text-center text-xs muted">
-        Donald · Assistante générale IA du cabinet DC-KNOWING — elle propose, vous validez.
+        @if($console)
+            Donald · Console de la plateforme — clés, configuration et surveillance.
+        @else
+            Donald · Assistante générale IA du cabinet DC-KNOWING — elle propose, vous validez.
+        @endif
     </footer>
 
     {{-- Barre d'onglets mobile --}}
@@ -78,7 +88,7 @@
         @foreach(array_slice($navigationMobile, 0, 2) as $element)
             <a href="{{ route($element['route']) }}" class="{{ $actif($element) ? 'actif' : '' }}"><x-core::icone :nom="$element['icone']" taille="22" />{{ $element['libelle'] }}</a>
         @endforeach
-        @if(Route::has('assistant.index'))
+        @if(! $console && Route::has('assistant.index'))
             <a href="{{ route('assistant.index') }}" class="-mt-6" aria-label="Parler à Donald">
                 <span class="micro-btn shadow-lg"><x-core::icone nom="micro" taille="26" /></span>
                 <span class="mt-1 text-black">Donald</span>

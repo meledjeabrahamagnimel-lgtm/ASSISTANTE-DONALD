@@ -4,6 +4,7 @@ namespace Modules\Mobile\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Routing\Router;
+use Modules\Core\Support\Navigation;
 use Modules\Mobile\Http\Middleware\AuthentifierJetonMobile;
 use Modules\Mobile\Models\JetonMobile;
 use Nwidart\Modules\Support\ModuleServiceProvider;
@@ -28,6 +29,7 @@ class MobileServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         $this->app->make(Router::class)->aliasMiddleware('jeton-mobile', AuthentifierJetonMobile::class);
+        $this->app->make(Navigation::class)->ajouter('admin-mobile', 'Application mobile', 'mobile.versions.index', 'telephone', 45, groupe: 'plateforme', autorisation: 'administrer', espace: Navigation::ESPACE_ADMINISTRATION);
     }
 
     protected function configureSchedules(Schedule $schedule): void

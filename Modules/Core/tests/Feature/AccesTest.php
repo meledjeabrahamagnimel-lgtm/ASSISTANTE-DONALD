@@ -31,7 +31,7 @@ class AccesTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
-        foreach (['core.aujourdhui', 'taches.index', 'agenda.index', 'finances.index', 'finances.paiements.index', 'finances.budget.index', 'plan.index', 'contacts.index', 'assistant.index', 'rituels.index', 'integrations.connexions', 'core.reglages', 'core.notifications'] as $route) {
+        foreach (['core.aujourdhui', 'taches.index', 'agenda.index', 'finances.index', 'finances.paiements.index', 'finances.budget.index', 'plan.index', 'contacts.index', 'assistant.index', 'rituels.index', 'core.reglages', 'core.notifications'] as $route) {
             $this->get(route($route))->assertOk();
         }
     }

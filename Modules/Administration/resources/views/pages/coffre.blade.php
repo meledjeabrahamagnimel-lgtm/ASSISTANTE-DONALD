@@ -1,6 +1,5 @@
 <x-core::layouts.app titre="Coffre de clés">
     <x-core::titre surtitre="Super administration" titre="Coffre de clés" sous="Toute clé non prévue dans « Connexions » (nouvelle API, partenaire, service tiers) s'ajoute ici, sans modifier le code. Chiffrée en base, jamais réaffichée." />
-    @include('administration::partials.onglets')
 
     <div class="grid xl:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
         <section class="carte p-0 overflow-hidden">

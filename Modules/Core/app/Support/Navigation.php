@@ -3,12 +3,17 @@
 namespace Modules\Core\Support;
 
 use Illuminate\Support\Facades\Gate;
+use Modules\Core\Enums\Role;
 
 /**
  * Registre de navigation : chaque module y déclare ses écrans, rangés par groupe
  * dans la barre latérale. Un élément peut exiger une autorisation (Gate).
  *
- * @phpstan-type Element array{cle: string, libelle: string, route: string, icone: string, ordre: int, mobile: bool, groupe: string, autorisation: ?string}
+ * Deux espaces séparés : « application » (la vie de l'administrateur, KEYMAN
+ * Constant) et « administration » (la plateforme : clés, configuration,
+ * surveillance), réservé au super administrateur. « commun » apparaît partout.
+ *
+ * @phpstan-type Element array{cle: string, libelle: string, route: string, icone: string, ordre: int, mobile: bool, groupe: string, autorisation: ?string, espace: string}
  */
 class Navigation
 {
@@ -22,8 +27,16 @@ class Navigation
         'organisation' => 'Organisation',
         'relations' => 'Relations',
         'finances' => 'Finances',
+        'plateforme' => 'Plateforme',
+        'surveillance' => 'Surveillance',
         'systeme' => 'Système',
     ];
+
+    public const ESPACE_APPLICATION = 'application';
+
+    public const ESPACE_ADMINISTRATION = 'administration';
+
+    public const ESPACE_COMMUN = 'commun';
 
     /** @var array<string, Element> */
     private array $elements = [];
@@ -37,8 +50,9 @@ class Navigation
         bool $mobile = false,
         string $groupe = 'organisation',
         ?string $autorisation = null,
+        string $espace = self::ESPACE_APPLICATION,
     ): void {
-        $this->elements[$cle] = compact('cle', 'libelle', 'route', 'icone', 'ordre', 'mobile', 'groupe', 'autorisation');
+        $this->elements[$cle] = compact('cle', 'libelle', 'route', 'icone', 'ordre', 'mobile', 'groupe', 'autorisation', 'espace');
     }
 
     /**
@@ -48,13 +62,24 @@ class Navigation
      */
     public function elements(): array
     {
+        $espaceCourant = self::espaceDe(auth()->user()?->role);
         $elements = array_values(array_filter(
             $this->elements,
-            fn (array $e): bool => $e['autorisation'] === null || Gate::allows($e['autorisation']),
+            fn (array $e): bool => in_array($e['espace'], [$espaceCourant, self::ESPACE_COMMUN], true)
+                && ($e['autorisation'] === null || Gate::allows($e['autorisation'])),
         ));
         usort($elements, fn (array $a, array $b): int => $a['ordre'] <=> $b['ordre']);
 
         return $elements;
+    }
+
+    /**
+     * Espace de travail d'un rôle : le super administrateur gère la plateforme,
+     * les autres utilisent l'application.
+     */
+    public static function espaceDe(?Role $role): string
+    {
+        return $role === Role::SuperAdmin ? self::ESPACE_ADMINISTRATION : self::ESPACE_APPLICATION;
     }
 
     /**
