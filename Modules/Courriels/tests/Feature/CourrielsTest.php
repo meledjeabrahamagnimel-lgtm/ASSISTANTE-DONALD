@@ -159,7 +159,7 @@ class CourrielsTest extends TestCase
 
     public function test_donald_liste_les_courriels_du_jour_par_expediteur(): void
     {
-        Courriel::factory()->create(['expediteur_nom' => 'DGI', 'expediteur_email' => 'dgi@exemple.test', 'sujet' => 'Avis TVA', 'resume' => 'TVA à déclarer avant le 15.']);
+        Courriel::factory()->create(['expediteur_nom' => 'DGI', 'expediteur_email' => 'dgi@exemple.test', 'sujet' => 'Avis TVA', 'resume' => 'TVA à déclarer avant le 15.', 'recu_le' => now()]);
         Courriel::factory()->create(['expediteur_email' => 'autre@exemple.test', 'recu_le' => now()->subDays(3)]);
 
         $resultat = $this->app->make(Outils::class)->get('lire_courriels')->executer(['periode' => 'jour']);

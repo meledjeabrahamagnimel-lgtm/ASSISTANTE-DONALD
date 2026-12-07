@@ -9,38 +9,156 @@ export function reconnaissanceDisponible() {
     return Boolean(Reconnaissance);
 }
 
+/** Erreurs après lesquelles il est inutile de relancer l'écoute (micro refusé ou absent). */
+const ERREURS_FATALES = ['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'];
+
 /**
- * Écoute une phrase en français et renvoie le texte transcrit.
- *
- * @returns {Promise<string>}
+ * Écoute continue : le micro reste ouvert jusqu'à ce que l'utilisateur
+ * l'arrête, pendant des heures s'il le faut. Le navigateur coupe sa
+ * reconnaissance après un silence ou une coupure réseau : elle est relancée
+ * aussitôt, sans perdre la main.
  */
-export function ecouter({ langue = 'fr-FR', surIntermediaire = null } = {}) {
-    return new Promise((resolve, reject) => {
+export class EcouteContinue {
+    constructor({ langue = 'fr-FR', surFinal = () => {}, surProvisoire = () => {}, surEtat = () => {} } = {}) {
+        this.langue = langue;
+        this.surFinal = surFinal;
+        this.surProvisoire = surProvisoire;
+        this.surEtat = surEtat;
+        this.actif = false;
+        this.suspendu = false;
+        this.reco = null;
+        this.relance = null;
+        this.echecsRapides = 0;
+    }
+
+    demarrer() {
         if (!Reconnaissance) {
-            reject(new Error('Reconnaissance vocale indisponible sur ce navigateur.'));
+            this.surEtat('erreur', 'indisponible');
             return;
         }
+        this.actif = true;
+        this.suspendu = false;
+        this.lancer();
+        this.surEtat('ecoute');
+    }
+
+    arreter() {
+        this.actif = false;
+        this.suspendu = false;
+        clearTimeout(this.relance);
+        this.couper();
+        this.surProvisoire('');
+        this.surEtat('arret');
+    }
+
+    /** Coupe l'écoute sans la terminer (pendant que Donald parle, ou pause demandée). */
+    suspendre() {
+        if (!this.actif || this.suspendu) return;
+        this.suspendu = true;
+        clearTimeout(this.relance);
+        this.couper();
+        this.surProvisoire('');
+        this.surEtat('pause');
+    }
+
+    reprendre() {
+        if (!this.actif || !this.suspendu) return;
+        this.suspendu = false;
+        this.echecsRapides = 0;
+        this.lancer();
+        this.surEtat('ecoute');
+    }
+
+    couper() {
+        const reco = this.reco;
+        this.reco = null;
+        if (!reco) return;
+        reco.onresult = null;
+        reco.onerror = null;
+        reco.onend = null;
+        try {
+            reco.abort();
+        } catch {
+            // Déjà arrêtée.
+        }
+    }
+
+    lancer() {
+        this.couper();
         const reco = new Reconnaissance();
-        reco.lang = langue;
-        reco.interimResults = Boolean(surIntermediaire);
+        reco.lang = this.langue;
+        reco.continuous = true;
+        reco.interimResults = true;
         reco.maxAlternatives = 1;
-        let final = '';
+        const debut = Date.now();
+
         reco.onresult = (evenement) => {
             let provisoire = '';
-            for (const resultat of evenement.results) {
+            for (let i = evenement.resultIndex; i < evenement.results.length; i++) {
+                const resultat = evenement.results[i];
                 if (resultat.isFinal) {
-                    final = resultat[0].transcript;
+                    const texte = resultat[0].transcript.trim();
+                    if (texte) this.surFinal(texte);
                 } else {
                     provisoire += resultat[0].transcript;
                 }
             }
-            if (surIntermediaire) surIntermediaire(final || provisoire);
+            this.surProvisoire(provisoire.trim());
         };
-        reco.onerror = (evenement) => (evenement.error === 'no-speech' ? resolve('') : reject(evenement.error));
-        reco.onend = () => resolve(final.trim());
-        reco.start();
-        ecouter.arreter = () => reco.stop();
-    });
+        reco.onerror = (evenement) => {
+            if (ERREURS_FATALES.includes(evenement.error)) {
+                this.actif = false;
+                this.couper();
+                this.surEtat('erreur', evenement.error);
+            }
+            // « no-speech », « network », « aborted » : la relance se fait dans onend.
+        };
+        reco.onend = () => {
+            if (this.reco !== reco) return;
+            this.reco = null;
+            if (!this.actif || this.suspendu) return;
+            // Relance immédiate ; seulement si les coupures s'enchaînent (réseau), on espace un peu.
+            this.echecsRapides = Date.now() - debut < 3000 ? this.echecsRapides + 1 : 0;
+            const delai = this.echecsRapides > 2 ? Math.min(500 * this.echecsRapides, 3000) : 100;
+            this.relance = setTimeout(() => this.actif && !this.suspendu && this.lancer(), delai);
+        };
+
+        this.reco = reco;
+        try {
+            reco.start();
+        } catch {
+            this.relance = setTimeout(() => this.actif && !this.suspendu && this.lancer(), 1000);
+        }
+    }
+}
+
+/**
+ * Garde l'écran allumé tant que le micro est ouvert (sinon le téléphone se
+ * met en veille et coupe l'écoute). Renvoie la fonction qui libère l'écran.
+ */
+export function garderEcranAllume() {
+    let verrou = null;
+    let actif = true;
+    const demander = async () => {
+        if (!actif || !('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+        try {
+            verrou = await navigator.wakeLock.request('screen');
+        } catch {
+            // Refusé (économie d'énergie) : l'écoute continue tant que l'écran reste allumé.
+        }
+    };
+    const surVisibilite = () => {
+        if (document.visibilityState === 'visible') demander();
+    };
+    document.addEventListener('visibilitychange', surVisibilite);
+    demander();
+
+    return () => {
+        actif = false;
+        document.removeEventListener('visibilitychange', surVisibilite);
+        verrou?.release().catch(() => {});
+        verrou = null;
+    };
 }
 
 let audioCourant = null;
