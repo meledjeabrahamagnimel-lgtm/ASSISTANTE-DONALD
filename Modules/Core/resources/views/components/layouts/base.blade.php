@@ -25,7 +25,7 @@
 <body class="grille min-h-screen antialiased">
     {{ $slot }}
 
-    <div class="fixed right-4 bottom-24 md:bottom-4 z-[70] flex flex-col gap-2 w-[min(380px,calc(100%-32px))]" id="toasts" aria-live="polite">
+    <div class="fixed right-4 bottom-24 md:bottom-4 z-[70] flex flex-col gap-2 w-[min(380px,calc(100%-32px))]" id="toasts" data-zone="toasts" aria-live="polite">
         @if(session('succes'))
             <div class="toast t-ok" data-auto-close><x-core::icone nom="check" class="text-ok" /><span>{{ session('succes') }}</span></div>
         @endif

@@ -13,6 +13,7 @@ Route::middleware(['auth'])->prefix('reunions')->name('reunions.')->group(functi
     Route::post('/{reunion}/audio', [ReunionsController::class, 'audio'])->middleware('throttle:30,1')->name('audio');
     Route::post('/{reunion}/terminer', [ReunionsController::class, 'terminer'])->name('terminer');
     Route::post('/{reunion}/regenerer', [ReunionsController::class, 'regenerer'])->middleware('throttle:6,1')->name('regenerer');
+    Route::post('/{reunion}/demander', [ReunionsController::class, 'demander'])->middleware('throttle:20,1')->name('demander');
     Route::post('/{reunion}/taches', [ReunionsController::class, 'creerTaches'])->name('taches');
     Route::delete('/{reunion}', [ReunionsController::class, 'destroy'])->name('destroy');
 });

@@ -12,18 +12,57 @@ export function reconnaissanceDisponible() {
 /** Erreurs après lesquelles il est inutile de relancer l'écoute (micro refusé ou absent). */
 const ERREURS_FATALES = ['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'];
 
+const MICRO_REFUSE = 'Micro refusé : cliquez sur l’icône à gauche de l’adresse du site, autorisez le micro, puis cliquez à nouveau sur le bouton micro.';
+
+/**
+ * Message clair, en français, pour chaque erreur du micro.
+ */
+export function messageErreurMicro(code) {
+    return {
+        'not-allowed': MICRO_REFUSE,
+        'service-not-allowed': MICRO_REFUSE,
+        'audio-capture': 'Aucun micro détecté : vérifiez qu’un micro est branché et qu’aucune autre application ne l’utilise.',
+        'language-not-supported': 'La reconnaissance du français n’est pas disponible sur ce navigateur : utilisez Chrome ou Edge.',
+        indisponible: 'La reconnaissance vocale n’est pas disponible sur ce navigateur : utilisez Chrome ou Edge.',
+        occupe: 'Le micro enregistre la réunion en cours : mettez-la en pause pour dicter.',
+        'autre-onglet': 'Le micro a été pris dans un autre onglet de Donald. Cliquez à nouveau pour l’utiliser ici.',
+    }[code] ?? 'Micro indisponible : réessayez.';
+}
+
+/**
+ * Le navigateur n'accepte qu'une reconnaissance vocale à la fois. Deux écoutes
+ * qui se relancent chacune dans « onend » se coupent l'une l'autre sans fin et
+ * plus rien n'est transcrit. Une seule écoute est donc active dans la page, et
+ * un onglet qui ouvre le micro prévient les autres, qui s'arrêtent proprement.
+ */
+let ecouteActive = null;
+const canal = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('donald-micro') : null;
+canal?.addEventListener('message', (evenement) => {
+    if (evenement.data?.type === 'micro-pris' && ecouteActive?.actif) {
+        ecouteActive.ceder('autre-onglet');
+    }
+});
+
+/** L'écoute ouverte dans cette page, s'il y en a une. */
+export function ecouteEnCours() {
+    return ecouteActive?.actif ? ecouteActive : null;
+}
+
 /**
  * Écoute continue : le micro reste ouvert jusqu'à ce que l'utilisateur
  * l'arrête, pendant des heures s'il le faut. Le navigateur coupe sa
  * reconnaissance après un silence ou une coupure réseau : elle est relancée
- * aussitôt, sans perdre la main.
+ * aussitôt, sans perdre la main. Elle ne démarre que sur un clic.
+ *
+ * « prioritaire » : l'écoute d'une réunion. Une dictée ne peut pas la couper.
  */
 export class EcouteContinue {
-    constructor({ langue = 'fr-FR', surFinal = () => {}, surProvisoire = () => {}, surEtat = () => {} } = {}) {
+    constructor({ langue = 'fr-FR', surFinal = () => {}, surProvisoire = () => {}, surEtat = () => {}, prioritaire = false } = {}) {
         this.langue = langue;
         this.surFinal = surFinal;
         this.surProvisoire = surProvisoire;
         this.surEtat = surEtat;
+        this.prioritaire = prioritaire;
         this.actif = false;
         this.suspendu = false;
         this.reco = null;
@@ -31,24 +70,47 @@ export class EcouteContinue {
         this.echecsRapides = 0;
     }
 
+    /** Ouvre le micro (à appeler depuis un clic). Renvoie false si le micro n'a pas pu s'ouvrir. */
     demarrer() {
         if (!Reconnaissance) {
             this.surEtat('erreur', 'indisponible');
-            return;
+            return false;
         }
+        if (ecouteActive && ecouteActive !== this && ecouteActive.actif) {
+            if (ecouteActive.prioritaire && !this.prioritaire) {
+                this.surEtat('erreur', 'occupe');
+                return false;
+            }
+            ecouteActive.arreter();
+        }
+        ecouteActive = this;
+        canal?.postMessage({ type: 'micro-pris' });
         this.actif = true;
         this.suspendu = false;
+        this.echecsRapides = 0;
         this.lancer();
         this.surEtat('ecoute');
+        return true;
     }
 
     arreter() {
+        this.terminer();
+        this.surEtat('arret');
+    }
+
+    /** Un autre onglet a pris le micro : on s'arrête sans se relancer (sinon les deux se coupent sans fin). */
+    ceder(code) {
+        this.terminer();
+        this.surEtat('erreur', code);
+    }
+
+    terminer() {
         this.actif = false;
         this.suspendu = false;
         clearTimeout(this.relance);
         this.couper();
+        if (ecouteActive === this) ecouteActive = null;
         this.surProvisoire('');
-        this.surEtat('arret');
     }
 
     /** Coupe l'écoute sans la terminer (pendant que Donald parle, ou pause demandée). */
@@ -107,19 +169,18 @@ export class EcouteContinue {
         };
         reco.onerror = (evenement) => {
             if (ERREURS_FATALES.includes(evenement.error)) {
-                this.actif = false;
-                this.couper();
+                this.terminer();
                 this.surEtat('erreur', evenement.error);
             }
-            // « no-speech », « network », « aborted » : la relance se fait dans onend.
+            // « no-speech » (silence), « network », « aborted » : jamais d'arrêt, la relance se fait dans onend.
         };
         reco.onend = () => {
             if (this.reco !== reco) return;
             this.reco = null;
             if (!this.actif || this.suspendu) return;
-            // Relance immédiate ; seulement si les coupures s'enchaînent (réseau), on espace un peu.
+            // Relance rapide ; seulement si les coupures s'enchaînent (réseau), on espace un peu.
             this.echecsRapides = Date.now() - debut < 3000 ? this.echecsRapides + 1 : 0;
-            const delai = this.echecsRapides > 2 ? Math.min(500 * this.echecsRapides, 3000) : 100;
+            const delai = this.echecsRapides > 2 ? Math.min(500 * this.echecsRapides, 5000) : 250;
             this.relance = setTimeout(() => this.actif && !this.suspendu && this.lancer(), delai);
         };
 
@@ -127,6 +188,7 @@ export class EcouteContinue {
         try {
             reco.start();
         } catch {
+            this.reco = null;
             this.relance = setTimeout(() => this.actif && !this.suspendu && this.lancer(), 1000);
         }
     }

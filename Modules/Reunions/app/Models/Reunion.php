@@ -77,6 +77,26 @@ class Reunion extends Model
     }
 
     /**
+     * Ce dont l'enregistreur du navigateur a besoin pour suivre la réunion,
+     * quelle que soit la page ouverte.
+     *
+     * @return array{id: int, titre: string, urlPage: string, urlSegments: string, urlAudio: ?string, urlTerminer: string, debut: string, derniereSequence: int}
+     */
+    public function configurationEnregistreur(): array
+    {
+        return [
+            'id' => $this->id,
+            'titre' => $this->titre,
+            'urlPage' => route('reunions.show', $this),
+            'urlSegments' => route('reunions.segments', $this),
+            'urlAudio' => $this->mode_transcription === SegmentReunion::SERVEUR ? route('reunions.audio', $this) : null,
+            'urlTerminer' => route('reunions.terminer', $this),
+            'debut' => $this->debut_at->toIso8601String(),
+            'derniereSequence' => (int) $this->segments()->where('source', SegmentReunion::NAVIGATEUR)->max('sequence'),
+        ];
+    }
+
+    /**
      * Dossier privé des morceaux audio en attente de transcription.
      */
     public function dossierAudio(): string

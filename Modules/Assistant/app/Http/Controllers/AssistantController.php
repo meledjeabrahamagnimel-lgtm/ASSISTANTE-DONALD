@@ -13,6 +13,7 @@ use Modules\Assistant\Contracts\MoteurDonalde;
 use Modules\Assistant\Contracts\SyntheseVocale;
 use Modules\Assistant\Models\Conversation;
 use Modules\Assistant\Services\Donald;
+use Modules\Core\Models\AuditLog;
 use Throwable;
 
 class AssistantController extends Controller
@@ -51,6 +52,34 @@ class AssistantController extends Controller
             'reponse' => $reponse->contenu,
             'actions' => $reponse->actions ?? [],
         ]);
+    }
+
+    public function renommer(Request $request, Conversation $conversation): RedirectResponse
+    {
+        $titre = $request->validate(['titre' => ['required', 'string', 'max:120']])['titre'];
+
+        $ancien = $conversation->titre;
+        $conversation->update(['titre' => trim($titre)]);
+        AuditLog::noter('conversation.renommee', $conversation, ['avant' => $ancien, 'apres' => $conversation->titre]);
+
+        $ouverte = $request->integer('ouverte') ?: null;
+
+        return redirect()->route('assistant.index', $ouverte ? ['conversation' => $ouverte] : [])->with('succes', 'Discussion renommée.');
+    }
+
+    /**
+     * Supprime une discussion et tous ses messages.
+     */
+    public function supprimer(Request $request, Conversation $conversation): RedirectResponse
+    {
+        AuditLog::noter('conversation.supprimee', $conversation, ['titre' => $conversation->titre, 'messages' => $conversation->messages()->count()]);
+        $conversation->delete();
+
+        // Retour sur la discussion ouverte, sauf si c'est celle qui vient d'être supprimée.
+        $ouverte = $request->integer('ouverte') ?: null;
+        $parametres = $ouverte && $ouverte !== $conversation->id ? ['conversation' => $ouverte] : [];
+
+        return redirect()->route('assistant.index', $parametres)->with('succes', 'Discussion supprimée.');
     }
 
     public function voix(Request $request, SyntheseVocale $synthese): Response
