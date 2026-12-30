@@ -70,6 +70,9 @@ class ApplicationsFlowTest extends TestCase
         foreach (app(CatalogueSuite::class)->toutes() as $cle => $application) {
             $this->assertIsArray(config("integrations.applications.{$cle}"));
             $this->assertStringContainsString("{$application['env']}_DOSSIER=", (string) file_get_contents(base_path('.env.example')));
+            foreach ($application['controle'] as [$chemin]) {
+                $this->assertTrue(CatalogueSuite::accepte($application, 'GET', "/api/donald/{$chemin}"));
+            }
             foreach ($application['routes'] as [$methode, $chemin, $droit, $fonction, $explication]) {
                 $this->assertTrue(method_exists("Donalde\\Suite\\{$application['classe']}", $fonction), "{$cle} {$chemin}");
                 $this->assertSame(['GET' => 'lire', 'POST' => 'ecrire', 'PUT' => 'ecrire', 'DELETE' => 'supprimer'][$methode], $droit);
@@ -176,6 +179,41 @@ class ApplicationsFlowTest extends TestCase
             app(LiaisonSuite::class)->controler($cle);
             $this->assertSame($attendu, collect($this->appels())->last()['vue_ensemble']);
         }
+    }
+
+    public function test_lire_toutes_les_entreprises_de_rh_flow_demande_un_oui(): void
+    {
+        config(['integrations.ponts.rhflow.lecture_totale' => false]);
+        $question = 'Ouvrir la lecture de toutes les entreprises de RH Flow ? (oui ou non)';
+        $ouvrir = ['application' => 'rhflow', '--tout-lire' => 'oui'];
+        $this->artisan('donalde:relier', $ouvrir)->expectsOutputToContain('n’est pas encore relié')->assertFailed();
+
+        $this->relie('rhflow');
+        $avant = $this->contenu();
+        $this->artisan('donalde:relier', $ouvrir)->expectsConfirmation($question, 'no')->assertFailed();
+        $this->artisan('donalde:relier', ['--tout-lire' => 'peut-être'] + $ouvrir)->assertFailed();
+        $this->artisan('donalde:relier', ['application' => 'selflow', '--tout-lire' => 'oui'])->expectsOutputToContain('n’existe pas pour SelFlow')->assertFailed();
+        $this->assertSame($avant, $this->contenu());
+
+        $this->artisan('donalde:relier', $ouvrir)->expectsConfirmation($question, 'yes')->assertSuccessful();
+        $this->assertSame('true', $this->env()['RHFLOW_LECTURE_TOTALE']);
+        $this->assertTrue(collect($this->appels())->last()['lecture_totale']);
+        $this->artisan('donalde:relier', ['--tout-lire' => 'non'] + $ouvrir)->assertSuccessful();
+        $this->assertSame('false', $this->env()['RHFLOW_LECTURE_TOTALE']);
+    }
+
+    public function test_le_controle_montre_les_chiffres_et_ou_les_comparer(): void
+    {
+        $this->artisan('donalde:relier', ['--controle' => true])->doesntExpectOutputToContain('SelFlow :')->assertSuccessful();
+        $this->relie('gpflow');
+        $this->artisan('donalde:relier', ['--controle' => true])
+            ->expectsOutputToContain('GP Flow : compte n° 25, Compte 25.')
+            ->expectsOutputToContain('Listing des employés')
+            ->expectsOutputToContain('29/12/2026, 40 sur 30 jours')
+            ->assertSuccessful();
+        $this->assertSame([], array_filter($this->appels(), fn (array $a): bool => $a['methode'] !== 'GET'));
+        $this->relie('cellflow', 404);
+        $this->artisan('donalde:relier', ['--controle' => true])->expectsOutputToContain('SelFlow : Aucun compte n° 404')->assertFailed();
     }
 
     public function test_les_pointages_viennent_de_rh_flow_quand_il_est_seul_relie(): void

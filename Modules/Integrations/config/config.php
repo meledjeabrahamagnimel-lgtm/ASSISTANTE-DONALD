@@ -77,6 +77,8 @@ return [
             'adresse' => env('RHFLOW_ADRESSE'),
             'compte' => (int) env('RHFLOW_COMPTE_ID', 0),
             'entreprise' => (int) env('RHFLOW_ENTREPRISE_ID', 0),
+            // Lire toutes les entreprises de RH Flow ; décider reste sur celle du compte. Posé par donalde:relier rhflow --tout-lire=oui.
+            'lecture_totale' => (bool) env('RHFLOW_LECTURE_TOTALE', false),
             'droits' => env('RHFLOW_DROITS', 'lire,ecrire'),
             'php' => env('RHFLOW_PHP'),
             'delai' => 90,

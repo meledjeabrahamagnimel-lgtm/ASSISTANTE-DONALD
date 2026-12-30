@@ -6,10 +6,17 @@
 | décrit, et la page « Applications reliées » de la console les explique.
 |
 | routes : [méthode, chemin, droit, fonction de la classe d'accès, explication].
+| controle : chiffres à comparer à l'écran, [chemin, paramètres, valeur lue, libellé, écran].
 | reperes : fichiers qui font reconnaître le dossier de l'application.
 */
 
 $entreprise = 'company_id, ou company (son nom) ; sans précision : l’entreprise du propriétaire';
+$debutDuMois = date('Y-m-01');
+$controleRh = [
+    ['employees', ['active' => '1'], 'meta.total', 'Employés actifs', 'Gestion des Employés, Listing des employés'],
+    ['contracts', ['days' => 60], 'meta.total', 'Contrats qui finissent dans les 60 jours', 'Gestion des Employés, Gestion des Contrats'],
+    ['leaves', ['state' => 'pending'], 'meta.total', 'Demandes de congé en attente', 'Congés, ou Demandes Employés selon la version'],
+];
 $rh = [
     ['GET', 'attendance', 'lire', 'pointages', 'Pointages de la semaine qui contient date (AAAA-MM-JJ) : présences, retards, absences, heures d’arrivée et de départ'],
     ['GET', 'overview', 'lire', 'ensemble', 'Vue d’ensemble : nombre d’entreprises, abonnements, employés actifs, demandes de congé en attente'],
@@ -32,6 +39,11 @@ return [
         'env' => 'SELFLOW',
         'role' => 'Ventes, clients et abonnements des entreprises',
         'classe' => 'Selflow',
+        'controle' => [
+            ['overview', [], 'data.entreprises', 'Entreprises dans toute l’application, hors corbeille', 'compte super administrateur, Switch entreprise, Total entreprises'],
+            ['customers', [], 'meta.total', 'Clients', 'Clients'],
+            ['invoices', ['from' => $debutDuMois], 'meta.total', 'Factures et avoirs depuis le 1er du mois', 'Factures vente, période du mois'],
+        ],
         'reperes' => ['app/Modules/Admin/Modeles/Entreprise.php', 'app/Modules/Admin/Modeles/Vente.php', 'app/Modules/Authentification/Modeles/Utilisateur.php'],
         'entreprise' => $entreprise,
         'routes' => [
@@ -78,6 +90,11 @@ return [
         'env' => 'COMPTAFLOW',
         'role' => 'Comptabilité des entreprises',
         'classe' => 'Comptaflow',
+        'controle' => [
+            ['companies', [], 'meta.total', 'Entreprises visibles', 'Mon espace, Mes entreprises'],
+            ['thirdparties', [], 'meta.total', 'Clients et fournisseurs', 'Plan tiers'],
+            ['entries', ['from' => $debutDuMois], 'meta.total', 'Lignes d’écriture depuis le 1er du mois', 'Liste des écritures, période du mois'],
+        ],
         'reperes' => ['app/Models/EcritureComptable.php', 'app/Models/PlanTiers.php', 'app/Models/Company.php'],
         'entreprise' => $entreprise,
         'routes' => [
@@ -122,6 +139,7 @@ return [
         'env' => 'RHFLOW',
         'role' => 'Employés, contrats, congés et pointages',
         'classe' => 'Rhflow',
+        'controle' => $controleRh,
         'reperes' => ['Modules/Employees/Models/Employee.php', 'Modules/Leaves/Models/Leave.php', 'app/Models/PaiePeriode.php'],
         'entreprise' => $entreprise,
         'routes' => $rh,
@@ -132,6 +150,7 @@ return [
         ],
         'jamais' => [
             'Lire un salaire, un compte bancaire ou un numéro CNPS. Seuls les totaux de l’entreprise sortent.',
+            'Changer quoi que ce soit dans une entreprise qui n’est pas celle du compte relié.',
             'Calculer, valider ou modifier une paie, créer ou retirer un employé.',
             'Toucher aux abonnements, aux mots de passe et aux droits des utilisateurs.',
         ],
@@ -150,6 +169,7 @@ return [
         'env' => 'GPFLOW',
         'role' => 'Pointages et présences',
         'classe' => 'Gpflow',
+        'controle' => $controleRh,
         'reperes' => ['Modules/Employees/Models/Employee.php', 'Modules/Time/Models/Pointeuse.php'],
         'entreprise' => $entreprise,
         'routes' => [

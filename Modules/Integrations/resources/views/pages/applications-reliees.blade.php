@@ -47,6 +47,9 @@
                                 <div><dt class="aide inline">Il voit : </dt><dd class="inline m-0">{{ $controle['actifs'] }} employés actifs, {{ $controle['ouvertes'] }} tâches ouvertes</dd></div>
                             @else
                                 <div><dt class="aide inline">Il voit : </dt><dd class="inline m-0">{{ $controle['toutes'] ? 'toutes les entreprises ('.$controle['entreprises'].')' : $controle['entreprises'].' '.($controle['entreprises'] > 1 ? 'entreprises' : 'entreprise') }}</dd></div>
+                                @if($controle['lecture_totale'] ?? false)
+                                    <div><dt class="aide inline">Changements possibles : </dt><dd class="inline m-0">seulement dans {{ $controle['entreprise'] }}</dd></div>
+                                @endif
                                 @if($controle['application'] !== null)
                                     <div><dt class="aide inline">Vue d’ensemble, en lecture seule : </dt><dd class="inline m-0">{{ $controle['application'] }} entreprises dans toute l’application</dd></div>
                                 @endif

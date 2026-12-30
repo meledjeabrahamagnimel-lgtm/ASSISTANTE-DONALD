@@ -33,6 +33,8 @@ class RelierApplication extends Command
         {--dossier= : Dossier de l’application, celui qui contient artisan}
         {--adresse= : Adresse de l’application (https://…)}
         {--entreprise= : Numéro de l’entreprise du propriétaire dans l’application}
+        {--tout-lire= : oui ou non ; lire toutes les entreprises de RH Flow, sans rien pouvoir y changer hors de celle du compte}
+        {--controle : Montre pour chaque application reliée les chiffres à comparer à son écran}
         {--changer : Relier de nouveau une application déjà reliée}';
 
     protected $description = 'Relie une application du cabinet installée sur ce serveur, ou contrôle sa liaison. N’affiche aucun secret et ne change rien dans l’application';
@@ -48,6 +50,9 @@ class RelierApplication extends Command
     public function handle(): int
     {
         $nom = $this->argument('application');
+        if ($this->option('controle')) {
+            return $this->controle();
+        }
         if ($nom === null) {
             return $this->toutes();
         }
@@ -62,6 +67,9 @@ class RelierApplication extends Command
             return self::FAILURE;
         }
 
+        if ($this->option('tout-lire') !== null) {
+            return $this->toutLire($application);
+        }
         if ($this->pont->estConfigure($application['cle']) && $this->argument('numero') === null && ! $this->option('changer')) {
             $this->line("{$application['titre']} est déjà relié. Pour changer de compte ou de dossier, ajoutez --changer.");
 
@@ -267,7 +275,7 @@ class RelierApplication extends Command
             $this->newLine();
             $this->line($comptes === [] ? "Aucun compte ne convient dans {$titre}." : "Comptes de {$titre} qui peuvent convenir :");
             if ($comptes !== []) {
-                $this->table(['N°', 'Nom', 'Rôle', 'Entreprise'], array_map(fn (array $c): array => [$c['id'], $c['name'] ?? '', $c['role'] ?? '', $c['company'] ?? 'toutes'], $comptes));
+                $this->table(['N°', 'Nom', 'Rôle', 'Entreprise'], array_map(fn (array $c): array => [$c['id'], $c['name'] ?? '', $c['role'] ?? '', $c['company'] ?? (str_starts_with((string) ($c['role'] ?? ''), 'Super') ? 'toutes' : 'introuvable')], $comptes));
             }
 
             $reponse = trim((string) $this->ask('Le numéro du compte à relier, ou un nom de personne ou d’entreprise à chercher (Entrée pour arrêter)'));
@@ -344,6 +352,9 @@ class RelierApplication extends Command
         }
         $this->line("Compte relié : {$r['nom']}, {$r['role']}.");
         $this->line('Entreprises : '.$this->perimetre($r).'.');
+        if ($r['lecture_totale']) {
+            $this->line("Lecture : les {$r['entreprises']} entreprises. Donalde ne change quelque chose que dans l’entreprise du compte.");
+        }
         if ($r['application'] !== null) {
             $this->line("Vue d’ensemble : {$r['application']} entreprises dans toute l’application, en lecture seule.");
         }
@@ -371,6 +382,95 @@ class RelierApplication extends Command
         $this->error($message);
 
         return self::FAILURE;
+    }
+
+    /**
+     * Les chiffres que Donalde lit, à côté de l'écran où les retrouver. Ne change rien.
+     */
+    private function controle(): int
+    {
+        $echec = false;
+        foreach ($this->catalogue->toutes() as $cle => $application) {
+            if (! $this->pont->estConfigure($cle)) {
+                continue;
+            }
+            $r = $this->liaison->controler($cle);
+            $this->newLine();
+            if (! $r['ok']) {
+                $echec = true;
+                $this->error("{$application['titre']} : {$r['message']}.");
+
+                continue;
+            }
+            $this->info("{$application['titre']} : compte n° ".config("integrations.ponts.{$cle}.compte").", {$r['nom']}. Entreprise n° ".($r['entreprise_id'] ?? '?').', '.($r['entreprise'] ?? 'à préciser').'.');
+            $lignes = [];
+            foreach ($application['controle'] as [$chemin, $parametres, $champ, $libelle, $ecran]) {
+                try {
+                    $valeur = data_get($this->flow->executer($cle, 'GET', "/api/donald/{$chemin}", $parametres), $champ);
+                } catch (Throwable $exception) {
+                    $echec = true;
+                    $valeur = $exception instanceof RequestException ? ($exception->response->json('message') ?: 'pas de réponse') : 'pas de réponse';
+                }
+                $lignes[] = [$libelle, is_scalar($valeur) ? (string) $valeur : 'non lu', $ecran];
+            }
+            if ($r['pointages'] !== null) {
+                $lignes[] = ['Dernier pointage', $r['dernier_pointage'] === null ? 'aucun ici' : Carbon::parse($r['dernier_pointage'])->format('d/m/Y').", {$r['pointages']} sur 30 jours", 'Gestion des présences'];
+            }
+            $this->table(['Ce que Donalde lit', 'Chiffre', 'Où le comparer'], $lignes);
+        }
+        $this->newLine();
+        $this->line('Pour TaskFlow : php artisan donalde:taskflow');
+
+        return $echec ? self::FAILURE : self::SUCCESS;
+    }
+
+    /**
+     * @param  array<string, mixed>  $application
+     */
+    private function toutLire(array $application): int
+    {
+        ['cle' => $cle, 'titre' => $titre, 'env' => $env] = $application;
+        if (config("integrations.ponts.{$cle}.lecture_totale") === null) {
+            return $this->refus("Ce choix n’existe pas pour {$titre}.");
+        }
+        if (! $this->pont->estConfigure($cle)) {
+            return $this->refus("{$titre} n’est pas encore relié : php artisan donalde:relier {$application['commande']}");
+        }
+        $oui = match (mb_strtolower(trim((string) $this->option('tout-lire')))) {
+            'oui' => true,
+            'non' => false,
+            default => null,
+        };
+        if ($oui === null) {
+            return $this->refus('Écrivez --tout-lire=oui ou --tout-lire=non.');
+        }
+
+        config(["integrations.ponts.{$cle}.lecture_totale" => $oui]);
+        $resultat = $this->liaison->controler($cle);
+        if (! $resultat['ok']) {
+            return $this->refus("Rien n’a été écrit. {$titre} : {$resultat['message']}.");
+        }
+        if ($oui) {
+            $this->line("Donalde lira les {$resultat['entreprises']} entreprises de {$titre} : employés, contrats, congés, pointages et totaux de paie. Pour répondre, Donalde envoie à Claude ce que la question demande, noms des employés compris. Aucun salaire individuel.");
+            $this->line("Donalde ne pourra rien changer hors de {$resultat['entreprise']}.");
+            if (! $this->accord("Ouvrir la lecture de toutes les entreprises de {$titre} ?")) {
+                $this->warn('Rien n’a été écrit.');
+
+                return self::FAILURE;
+            }
+        }
+        try {
+            $this->env->poser(["{$env}_LECTURE_TOTALE" => $oui ? 'true' : 'false']);
+        } catch (LiaisonFlowImpossible $exception) {
+            return $this->refus("{$exception->getMessage()}. Ajoutez vous-même dans le .env de Donalde : {$env}_LECTURE_TOTALE=".($oui ? 'true' : 'false'));
+        }
+        AuditLog::noter('flow.relie', details: ['application' => $cle, 'lecture_totale' => $oui], acteur: 'systeme');
+        if ($this->laravel->configurationIsCached()) {
+            $this->callSilently('config:cache');
+        }
+        $this->callSilently('queue:restart');
+
+        return $this->montrer($application, $resultat);
     }
 
     /** « oui » compte autant que « yes » ; toute autre réponse vaut non. */

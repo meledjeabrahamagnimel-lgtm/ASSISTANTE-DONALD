@@ -101,7 +101,7 @@ try {
 $ecrit = ! $listeComptes && $methode !== 'GET';
 try {
     /** @var Acces $acces */
-    $acces = new ('Donalde\\Suite\\'.$application['classe'])($application, (array) ($demande['droits'] ?? []), (int) ($demande['entreprise'] ?? 0), (bool) ($demande['vue_ensemble'] ?? false));
+    $acces = new ('Donalde\\Suite\\'.$application['classe'])($application, (array) ($demande['droits'] ?? []), (int) ($demande['entreprise'] ?? 0), (bool) ($demande['vue_ensemble'] ?? false), (bool) ($demande['lecture_totale'] ?? false));
 
     DB::beginTransaction();
     try {

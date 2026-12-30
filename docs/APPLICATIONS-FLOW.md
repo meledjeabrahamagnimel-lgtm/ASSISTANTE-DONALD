@@ -25,6 +25,8 @@ La commande :
 | --- | --- |
 | Vérifier une liaison | `php artisan donalde:relier selflow` |
 | Voir l'état de toutes, et les autres applications du serveur | `php artisan donalde:relier` |
+| Comparer les chiffres lus par Donalde avec les écrans | `php artisan donalde:relier --controle` |
+| Lire toutes les entreprises de RH Flow | `php artisan donalde:relier rhflow --tout-lire=oui` (ou `=non` pour revenir) |
 | Changer de compte ou d'entreprise | `php artisan donalde:relier selflow --changer` |
 
 ## Ce que Donalde peut y faire
@@ -49,6 +51,7 @@ Si la version installée n'a pas de rapport hebdomadaire, Donalde applique les r
 - Liste fermée : ce qui n'y est pas est refusé, même si le compte relié est super administrateur.
 - Jamais de facture normalisée ni d'envoi à la DGI, d'écriture validée, de paie, d'abonnement encaissé, de liaison CGA, de mot de passe ou de droit d'utilisateur. Ni salaire individuel, ni compte bancaire, ni position GPS.
 - SelFlow : la vue d'ensemble compte et nomme les entreprises, sans ouvrir leurs ventes ni leurs clients. Pour la retirer : `SELFLOW_VUE_ENSEMBLE=false`.
+- RH Flow, lecture de toutes les entreprises : fermée tant que le propriétaire ne l'ouvre pas. Elle donne des noms d'employés, contrats et congés d'autres entreprises, jamais un salaire individuel. Accorder un congé reste possible seulement dans l'entreprise du compte relié.
 - Une lecture est annulée à la fin dans la base : elle ne peut rien changer. Une écriture passe en entier ou pas du tout.
 - Écrire demande un ordre du propriétaire dans la discussion. Supprimer demande en plus un « oui ». Un collaborateur n'y lit rien par Donalde.
 - Pour retirer un droit, enlevez `ecrire` ou `supprimer` de la ligne `…_DROITS` dans le `.env`, puis `php artisan optimize:clear`.

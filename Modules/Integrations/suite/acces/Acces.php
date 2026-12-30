@@ -25,12 +25,15 @@ abstract class Acces
 
     protected ?Authenticatable $compte = null;
 
+    private string $droit = '';
+
     /**
      * @param  array<string, mixed>  $application  Entrée du catalogue
      * @param  list<string>  $droits
+     * @param  bool  $lectureTotale  Lire toutes les entreprises ; créer, modifier et décider restent sur celles du compte
      * @param  bool  $vueEnsemble  Compter et nommer toutes les entreprises de l'application, sans rien y ouvrir
      */
-    public function __construct(protected array $application, protected array $droits, protected int $entrepriseParDefaut = 0, protected bool $vueEnsemble = false) {}
+    public function __construct(protected array $application, protected array $droits, protected int $entrepriseParDefaut = 0, protected bool $vueEnsemble = false, protected bool $lectureTotale = false) {}
 
     /**
      * Comptes proposés au moment de relier.
@@ -76,12 +79,13 @@ abstract class Acces
         Auth::shouldUse((string) config('auth.defaults.guard'));
         Auth::setUser($compte);
         $this->compte = $compte;
+        $this->droit = $droit;
     }
 
     /** Contrôle de la liaison. */
     public function moi(array $donnees): array
     {
-        $perimetre = $this->perimetre();
+        $perimetre = $this->perimetreOuvert();
         $id = $this->entrepriseConnue();
 
         return $this->identite($this->compte) + [
@@ -90,6 +94,7 @@ abstract class Acces
             'companies' => $this->visibles()->count(),
             'all_companies' => $perimetre === null,
             'app_companies' => $this->vueEnsemble ? $this->requeteEntreprises()->count() : null,
+            'read_all' => $this->lectureTotale && $this->perimetre() !== null,
             'droits' => array_values($this->droits),
         ];
     }
@@ -103,10 +108,16 @@ abstract class Acces
         ];
     }
 
+    /** Toutes en lecture totale ; dès qu'une demande change quelque chose, celles du compte. @return ?list<int> */
+    private function perimetreOuvert(): ?array
+    {
+        return $this->lectureTotale && $this->droit === 'lire' ? null : $this->perimetre();
+    }
+
     /** Entreprises en service que le compte relié peut voir. */
     protected function visibles(): Builder
     {
-        $perimetre = $this->perimetre();
+        $perimetre = $this->perimetreOuvert();
         $requete = $this->requeteEntreprises();
 
         return $perimetre === null ? $requete : $requete->whereIn($requete->getModel()->getQualifiedKeyName(), $perimetre ?: [0]);

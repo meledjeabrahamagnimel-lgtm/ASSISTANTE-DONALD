@@ -53,6 +53,7 @@ class PontFlow
                 'dossier' => $reglages['dossier'],
                 'entreprise' => (int) ($reglages['entreprise'] ?? 0),
                 'vue_ensemble' => (bool) ($reglages['vue_ensemble'] ?? false),
+                'lecture_totale' => (bool) ($reglages['lecture_totale'] ?? false),
                 'compte' => (int) $reglages['compte'],
                 'droits' => array_values(array_filter(array_map(trim(...), explode(',', (string) $reglages['droits'])))),
                 'methode' => $methode,
