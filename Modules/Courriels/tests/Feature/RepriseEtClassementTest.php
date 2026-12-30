@@ -223,6 +223,8 @@ class RepriseEtClassementTest extends TestCase
     {
         $this->assertSame('2026-11-29', Reprise::debut()->toDateString());
         $this->assertSame('2026-02-28', $this->travelTo(Carbon::parse('2026-03-31'), fn () => Reprise::debut()->toDateString()));
+        // travelTo avec une fonction revient à la vraie date : on se replace au jour de l'essai.
+        $this->travelTo(Carbon::parse('2026-12-29 10:00'));
 
         $dates = $this->decembre() + [60 => '2026-11-28 09:00', 61 => '2026-11-29 09:00'];
         $this->boite($dates);
