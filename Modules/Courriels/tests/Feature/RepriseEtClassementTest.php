@@ -246,6 +246,57 @@ class RepriseEtClassementTest extends TestCase
         $this->assertSame($lus, array_unique($lus));
     }
 
+    public function test_une_date_choisie_rend_le_debut_du_mois_a_une_boite_reliee_en_retard(): void
+    {
+        $this->travelTo(Carbon::parse('2027-01-09 10:00'));
+        config(['courriels.reprise.depuis' => '2026-12-01']);
+        $this->boite([60 => '2026-11-30 09:00'] + $this->decembre());
+        $this->relever(6);
+
+        $this->assertSame('2026-12-01', RepriseCourriels::query()->where('dossier', 'INBOX')->sole()->depuis->toDateString());
+        $this->assertEqualsCanonicalizing(range(101, 112), Courriel::query()->pluck('uid')->all());
+    }
+
+    public function test_une_date_choisie_apres_coup_ne_fait_lire_que_les_jours_manquants(): void
+    {
+        $this->travelTo(Carbon::parse('2027-01-09 10:00'));
+        $dates = [60 => '2026-11-30 09:00', 61 => '2026-12-01 09:00', 62 => '2026-12-08 09:00', 63 => '2026-12-09 09:00', 64 => '2026-12-04 09:00', 65 => '2026-12-20 09:00'];
+        $this->boite($dates, [5 => '2026-12-02 08:00', 6 => '2026-12-15 08:00']);
+        $this->relever(4);
+        $this->assertEqualsCanonicalizing([63, 65], Courriel::query()->pluck('uid')->all());
+        $this->assertSame(1, CourrielEnvoye::query()->count());
+        $this->assertTrue(app(Reprise::class)->etat()['terminee']);
+
+        $this->telecharges = [];
+        config(['courriels.reprise.depuis' => '2026-12-01']);
+        $this->relever(4);
+
+        $this->assertEqualsCanonicalizing([61, 62, 64], $this->telecharges);
+        $this->assertEqualsCanonicalizing([61, 62, 63, 64, 65], Courriel::query()->pluck('uid')->all());
+        $this->assertSame(2, CourrielEnvoye::query()->count());
+        $this->assertTrue(app(Reprise::class)->etat()['terminee']);
+        $lus = [...$this->expliques, ...array_merge(...$this->groupes)];
+        $this->assertSame($lus, array_unique($lus));
+
+        // Ensuite, plus rien à relire, même le mois suivant.
+        $this->telecharges = [];
+        $this->relever(2);
+        $this->travelTo(Carbon::parse('2027-02-20 10:00'));
+        $this->relever(2);
+        $this->assertSame([], $this->telecharges);
+    }
+
+    public function test_une_date_mal_ecrite_trop_vieille_ou_trop_proche_ne_change_rien(): void
+    {
+        $this->travelTo(Carbon::parse('2027-01-09 10:00'));
+        foreach ([null, '', '01/12/2026', '2026-13-01', '2026-02-30', '2024-01-01', '2026-11-08', '2026-12-25', '2027-06-01'] as $date) {
+            config(['courriels.reprise.depuis' => $date]);
+            $this->assertSame('2026-12-09', Reprise::debut()->toDateString(), (string) $date);
+        }
+        config(['courriels.reprise.depuis' => '2026-11-09']);
+        $this->assertSame('2026-11-09', Reprise::debut()->toDateString());
+    }
+
     public function test_un_mail_sans_identifiant_recu_par_deux_boites_n_est_explique_qu_une_fois(): void
     {
         $brut = fn (string $texte): string => "From: Awa <awa@alpha.test>\r\nTo: moi@exemple.test\r\nSubject: Pièces\r\nDate: Mon, 28 Dec 2026 09:00:00 +0000\r\n\r\n{$texte}\r\n";

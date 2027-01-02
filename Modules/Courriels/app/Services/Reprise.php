@@ -20,7 +20,8 @@ use Throwable;
  * Relit un mois en arrière, une seule fois par boîte, quand elle vient d'être
  * reliée : par petits lots, du plus récent au plus ancien. Ensuite, seule la
  * relève continue lit les nouveaux messages, même après une reconnexion. Un
- * message déjà rangé n'est ni téléchargé ni rangé une seconde fois.
+ * message déjà rangé n'est ni téléchargé ni rangé une seconde fois. Une date de
+ * départ plus ancienne, choisie après coup, ne fait lire que les jours manquants.
  */
 class Reprise
 {
@@ -28,14 +29,35 @@ class Reprise
 
     private const HEURES_SANS_AVANCER = 2;
 
+    private const MOIS_MAX = 2;
+
     public function __construct(private Releve $releve) {}
 
     /**
-     * Un mois avant le jour où la boîte est reliée, jamais plus.
+     * Un mois avant le jour où la boîte est reliée ; plus tôt seulement si le
+     * réglage COURRIELS_REPRISE_DEPUIS donne une date ({@see dateChoisie}).
      */
     public static function debut(): Carbon
     {
-        return today()->subMonthNoOverflow();
+        $unMois = today()->subMonthNoOverflow();
+
+        return self::dateChoisie()?->min($unMois) ?? $unMois;
+    }
+
+    /**
+     * Date demandée pour ne pas perdre le début d'un mois quand une boîte est reliée
+     * en retard. Mal écrite, ou plus vieille que deux mois, elle est ignorée : un
+     * réglage oublié ne fait pas relire des années.
+     */
+    private static function dateChoisie(): ?Carbon
+    {
+        $date = (string) config('courriels.reprise.depuis');
+        if (preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $date, $m) !== 1 || ! checkdate((int) $m[2], (int) $m[3], (int) $m[1])) {
+            return null;
+        }
+        $jour = Carbon::createFromFormat('!Y-m-d', $date);
+
+        return $jour->gte(today()->subMonthsNoOverflow(self::MOIS_MAX)) ? $jour : null;
     }
 
     /**
@@ -91,6 +113,11 @@ class Reprise
         $reprise = RepriseCourriels::query()->firstOrCreate(['dossier' => $cle], [
             'boite_mail_id' => $config?->id, 'depuis' => self::debut(), 'prochain_uid' => $this->depart($cle, $config, $envoyes),
         ]);
+        // Sans date choisie, le début n'avance que vers l'avant : une lecture finie le reste.
+        if ($reprise->depuis->gt($debut = self::debut())) {
+            // Un message ancien déplacé porte un numéro récent : on repart du dernier, sans reprendre ce qui est rangé.
+            $reprise->fill(['depuis' => $debut, 'prochain_uid' => $this->depart($cle, $config, $envoyes), 'terminee_le' => null, 'essais' => 0])->save();
+        }
         if ($reprise->terminee_le !== null) {
             return 0;
         }

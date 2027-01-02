@@ -48,8 +48,11 @@ return [
     | tirer un seul résumé ; « par_jour » est un garde-fou sur le coût.
     | Un ancien envoi en nombre, sans document, est rangé sans être lu par
     | Claude, sauf s'il vient d'un organisme de cette liste (administration, banque).
+    | « depuis » (AAAA-MM-JJ, deux mois au plus) commence plus tôt qu'un mois en
+    | arrière, pour une boîte reliée en retard ; vide, un mois.
     */
     'reprise' => [
+        'depuis' => env('COURRIELS_REPRISE_DEPUIS'),
         'par_passage' => (int) env('COURRIELS_REPRISE_PAR_PASSAGE', 60),
         'secondes' => (int) env('COURRIELS_REPRISE_SECONDES', 150),
         'par_jour' => (int) env('COURRIELS_REPRISE_PAR_JOUR', 1000),
